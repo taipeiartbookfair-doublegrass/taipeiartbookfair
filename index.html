@@ -481,46 +481,9 @@
       <script src="js/calender.js"></script>
       <script src="js/mainpage_image_rotata.js"></script>
       <script src="js/homepage-zine.js"></script>
-      <script src="js/credits-content.js"></script>
+      <script src="js/credits-content.js?v=20261224b"></script>
       <script src="js/index-content-control.js"></script>
 
-      <script>
-        // Credit drop-up toggle using existing footer CREDITS link
-        (function () {
-          const trigger = document.getElementById("footerCredits");
-          const panel = document.getElementById("creditPanel");
-          if (!trigger || !panel) return;
-
-          trigger.addEventListener("click", function (e) {
-            e.preventDefault();
-            e.stopPropagation(); // 阻止事件冒泡
-            const isOpen = panel.classList.toggle("open");
-            trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
-            trigger.setAttribute("aria-controls", "creditPanel");
-
-            // 如果打開了，滾動到頁面最底部
-            if (isOpen) {
-              setTimeout(() => {
-                window.scrollTo({
-                  top: document.documentElement.scrollHeight,
-                  behavior: "smooth",
-                });
-              }, 100);
-            }
-          });
-
-          // click outside to close - 只在面板打開時才關閉
-          document.addEventListener("click", function (e) {
-            if (panel.classList.contains("open")) {
-              // 如果點擊的不是面板內容也不是觸發按鈕，則關閉
-              if (!panel.contains(e.target) && e.target !== trigger) {
-                panel.classList.remove("open");
-                trigger.setAttribute("aria-expanded", "false");
-              }
-            }
-          });
-        })();
-      </script>
 
       <script>
         (function () {
