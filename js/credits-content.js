@@ -3,7 +3,7 @@ const creditsHTML = `
         <p>
           This website's front end was designed and hand-coded by 
           <a href="https://www.naisyuanye.com" target="_blank">Nai-Syuan Ye (cherrythehuman)</a> ☁︎☁︎☁︎.  
-          <a href="https://pochunyeh.com" target="_blank">Po-Chen Yeh</a> and Po-Yu Yeh are the back-end developer and assistant.  
+          <a href="https://pochunyeh.com" target="_blank">Po-Chen Yeh</a>, Po-Yu Yeh and <a href="https://www.instagram.com/liouu__/" target="_blank">Madeline Liou</a> are the back-end developer and assistant.  
           This site was muddily coded between Arnhem and Taipei (2025–2026), with frequent coffee refills, oolong milk tea overflows, sweat, and occasional typos. Conceptualized under the blinding light of too many browser tabs, memes from all eras, books & newspapers from my studio shelf, friends’ shelves, and secondhand stores. 
           The structure, zine wall, timeline, calendar, and all the random functions were custom-built for the Taipei Art Book Fair — with love. Built with lavender-vanilla HTML, CSS, and JS.  
         </p>
@@ -34,8 +34,8 @@ const creditsHTML = `
           and of course, to the entire Taipei Art Book Fair team (especially Frank, Xavia, and Shao) for their support, guidance, and for giving me the freedom to build such a lovely and chaotic website <span style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;"><3</span>
         </p>
 
-        <p><strong>Cat pic as lucky charm<span style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">:3</span></strong><br>
-        <img src="image/canavar.jpeg" alt="Cat" style="width: 100px; height: auto; border:1px solid plum;">
+        <p><strong>Animal pic as lucky charm<span style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">:3</span></strong><br>
+        <img src="image/animal-credit.jpeg" alt="Snake" style="width: 100px; height: auto; border:1px solid plum;">
       </p>
 
         <p>
@@ -44,11 +44,42 @@ const creditsHTML = `
         </p>
 `;
 
-// 當頁面載入完成後，自動插入 credits 內容
-document.addEventListener('DOMContentLoaded', function() {
-  const creditPanel = document.getElementById('creditPanel');
-  if (creditPanel) {
-    creditPanel.innerHTML = creditsHTML;
-  }
-});
+// 當頁面載入完成後：插入 credits 內容，並讓頁腳的 CREDITS 連結可以展開／收合
+// （首頁和 about 頁共用這支，只要有 #creditPanel 和 #footerCredits 就會生效）
+document.addEventListener("DOMContentLoaded", function () {
+  const panel = document.getElementById("creditPanel");
+  const trigger = document.getElementById("footerCredits");
+  if (!panel) return;
+  panel.innerHTML = creditsHTML;
+  if (!trigger) return;
 
+  trigger.setAttribute("aria-controls", "creditPanel");
+  trigger.setAttribute("aria-expanded", "false");
+
+  trigger.addEventListener("click", function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const isOpen = panel.classList.toggle("open");
+    trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    if (isOpen) {
+      setTimeout(function () {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "smooth",
+        });
+      }, 100);
+    }
+  });
+
+  // 點面板以外的地方就收起來
+  document.addEventListener("click", function (e) {
+    if (
+      panel.classList.contains("open") &&
+      !panel.contains(e.target) &&
+      e.target !== trigger
+    ) {
+      panel.classList.remove("open");
+      trigger.setAttribute("aria-expanded", "false");
+    }
+  });
+});
