@@ -3,7 +3,7 @@ const account = getCookie("account");
 const region = getCookie("region");
 
 if (!account || !region) {
-  window.location.href = "login.html";
+  window.location.href = "login";
 }
 
 const apiUrl =
@@ -114,6 +114,15 @@ document.addEventListener("DOMContentLoaded", async function () {
   if (window.startFakeLoading) window.startFakeLoading();
   if (window.setLoading) window.setLoading(0.1);
 
+  // 攤種設定（金額、設備、通行證數等，來自試算表「攤種設定」「空間設定」）
+  // 先開始抓，跟 dashboard 資料同時進行
+  const boothConfigPromise = window.BoothConfig
+    ? window.BoothConfig.load().catch((err) => {
+        console.error("攤種設定載入失敗:", err);
+        return { booths: [], spaces: [] };
+      })
+    : Promise.resolve({ booths: [], spaces: [] });
+
   // 取得 dashboard 資料
   let apiData = {};
   const params = new URLSearchParams({
@@ -184,7 +193,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       setCookie("account", "", -1);
       setCookie("region", "", -1);
       setCookie("login", "", -1);
-      window.location.href = "login.html";
+      window.location.href = "login";
       return;
     }
   } catch (error) {
@@ -260,35 +269,28 @@ document.addEventListener("DOMContentLoaded", async function () {
   if (declarationStatusEl) {
     declarationStatusEl.textContent = "";
   }
-  // 取得報名編號與 boothType
-  function getBoothTypeFromNumber(applicationNumber) {
-    const map = {
-      LB: "書攤",
-      LM: "創作商品攤",
-      LF: "食物酒水攤",
-      LI: "裝置攤",
-      LC: "策展攤",
-      IB: "Regular Book Booth",
-      IN: "Regular Non-Book Booth",
-      II: "Installation Booth",
-      IC: "Curation Booth",
-    };
-
-    for (const [code, type] of Object.entries(map)) {
-      if (applicationNumber.includes(code)) {
-        return type;
-      }
-    }
-    return "";
-  }
+  // 取得報名編號 → 攤種代碼 → 「攤種設定」那一列
+  const boothConfig = await boothConfigPromise;
   const applicationNumber = applicationNumberEl
     ? applicationNumberEl.textContent.trim()
     : "";
-  const boothType = getBoothTypeFromNumber(applicationNumber);
+  const booth = BoothConfig.findByCode(
+    boothConfig,
+    BoothConfig.codeFromAppNo(applicationNumber, boothConfig.booths),
+  );
+  // 全攤 / 半攤等空間（報名時選的），有的話金額、設備以「空間設定」為準
+  const boothSpace = BoothConfig.findSpace(boothConfig, apiData["空間類別"]);
+  const boothPlan = BoothConfig.resolvePlan(booth, boothSpace);
+  const boothNeedsElectricity = !!booth && BoothConfig.isOn(booth.electricity);
+  window.boothNeedsElectricity = boothNeedsElectricity; // dashboard-body.js 編輯頁會用
+  const boothType = booth ? BoothConfig.str(booth.label || booth.value) : "";
+
   const boothTypeEl = document.getElementById("booth-type");
   if (boothType && boothTypeEl) {
-    boothTypeEl.textContent = boothType;
-    if (/^[A-Za-z\s]+$/.test(boothType)) {
+    boothTypeEl.textContent = boothSpace
+      ? boothType + "｜" + BoothConfig.str(boothSpace.label || boothSpace.value)
+      : boothType;
+    if (BoothConfig.isEnglish(booth)) {
       boothTypeEl.classList.add("booth-type-en");
     } else {
       boothTypeEl.classList.remove("booth-type-en");
@@ -296,13 +298,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   // 判斷是否為英文攤位
-  function isEnglishBoothType(boothType) {
-    return (
-      boothType === "Regular Book Booth" ||
-      boothType === "Regular Non-Book Booth" ||
-      boothType === "Installation Booth" ||
-      boothType === "Curation Booth"
-    );
+  // 依「攤種設定」的 lang 欄（en / zh）
+  function isEnglishBoothType() {
+    return BoothConfig.isEnglish(booth);
   }
 
   // 錄取狀態顯示
@@ -421,163 +419,38 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   }
 
-  //改這裡！！阿寧！在這裡 meow
-  // boothType 設備、價錢、付款、電力、付款連結產生
-  function updateBoothInfo(boothType) {
-    let price = "";
-    let equipment = [];
+  // 設備、價錢、付款連結（金額 / 設備 / 通行證數都來自試算表）
+  function updateBoothInfo() {
+    const english = isEnglishBoothType();
 
-    switch (boothType) {
-      case "書攤":
-        price = "5,000 元 <small>(含稅)</small>";
-        equipment = [
-          "– 桌面<small>(120×60cm)</small> ×1",
-          "– 椅子 ×2",
-          "– 通行憑證 ×2",
-          "– 草率簿 ×1<small> (含露出一面)</small>",
-        ];
-        break;
-      case "創作商品攤":
-        price = "8,000 元 <small>(含稅)</small>";
-        equipment = [
-          "– 桌面<small>(120×60cm)</small> ×1",
-          "– 椅子 ×2",
-          "– 通行憑證 ×2",
-          "– 草率簿 ×1<small> (含露出一面)</small>",
-        ];
-        break;
-      case "裝置攤":
-        price = "10,000 元 <small>(含稅)</small>";
-        equipment = [
-          "– 1.5M × 1.5M 空地",
-          "", // 保留空位，讓通行憑證對應到 equipment-badge（避免重複顯示）
-          "– 通行憑證 ×2",
-          "– 草率簿 ×1<small> (含露出一面)</small>",
-        ];
-        break;
-      case "食物酒水攤":
-        price = "13,000 元 <small>(含稅)</small>";
-        equipment = [
-          "– 桌面<small>(180×60cm)</small> ×1",
-          "– 椅子 ×2",
-          "– 通行憑證 ×2",
-          "– 草率簿 ×1<small> (含露出一面)</small>",
-        ];
-        break;
-      case "策展攤":
-        price = "50,000 元 <small>(含稅)</small>";
-        equipment = [
-          "– 3M × 3M 空間",
-          "– 桌面<small>(120×60cm)</small> ×2",
-          "– 通行憑證 ×6",
-          "– 草率簿 ×1<small> (含露出一面)</small>",
-        ];
-        break;
-      case "Regular Book Booth":
-        price = 'NTD$5,000 <span style="font-size:1.3rem;">incl. tax</span>';
-        equipment = [
-          "– Table<small>(120×60cm)</small> ×1",
-          "– Chairs ×2",
-          "– Access Pass ×2",
-          "– TPABF Catalog ×1 <small>(one page featured)</small>",
-        ];
-        break;
-      case "Regular Non-Book Booth":
-        price = 'NTD$8,000 <span style="font-size:1.3rem;">incl. tax</span>';
-        equipment = [
-          "– Table<small>(120×60cm)</small> ×1",
-          "– Chairs ×2",
-          "– Access Pass ×2",
-          "– TPABF Catalog ×1 <small>(one page featured)</small>",
-        ];
-        break;
-      case "Installation Booth":
-        price = 'NTD$10,000 <span style="font-size:1.3rem;">incl. tax</span>';
-        equipment = [
-          "– 3M × 3M space",
-          "",
-          "– Access Pass ×2",
-          "– TPABF Catalog ×1 <small>(one page featured)</small>",
-        ];
-        break;
-      case "Curation Booth":
-        price = 'NTD$50,000 <span style="font-size:1.3rem;">incl. tax</span>';
-        equipment = [
-          "– 3M × 3M space",
-          "– Table<small>(120×60cm)</small> ×2",
-          "– Access Pass ×6",
-          "– TPABF Catalog ×1 <small>(one page featured)</small>",
-        ];
-        break;
-      default:
-        price = "";
-        equipment = [];
-    }
+    // 價錢
+    const priceEl = document.getElementById("billing1-price");
+    if (priceEl) priceEl.innerHTML = BoothConfig.formatPrice(boothPlan.price, english);
 
-    document.getElementById("billing1-price").innerHTML = price;
-    const eqList = [
-      "equipment-table",
-      "equipment-chair",
-      "equipment-badge",
-      "equipment-book",
-    ];
-    eqList.forEach((id, idx) => {
-      const el = document.getElementById(id);
-      const content = equipment[idx] || "";
-      if (!el) return;
-      if (String(content).trim() === "") {
-        // 隱藏沒有內容的 li，避免出現空行
-        el.style.display = "none";
-        el.innerHTML = "";
-      } else {
-        el.style.display = "";
-        el.innerHTML = content;
-      }
-    });
+    // 設備清單：設備欄每行一項，最後加上通行憑證
+    const eqUl = document.getElementById("equipment-badge")?.parentElement;
+    if (eqUl) {
+      const extra = document.getElementById("extrapasstxt");
+      eqUl.querySelectorAll("li").forEach((li) => {
+        if (li !== extra) li.remove();
+      });
 
-    // 方案一價錢
-    let price1 = "";
-    switch (boothType) {
-      case "書攤":
-        price1 = "5,000";
-        break;
-      case "創作商品攤":
-        price1 = "8,000";
-        break;
-      case "裝置攤":
-        price1 = "10,000";
-        break;
-      case "食物酒水攤":
-        price1 = "13,000";
-        break;
-      case "策展攤":
-        price1 = "50,000";
-        break;
-      case "Regular Book Booth":
-        price1 = "5,000";
-        break;
-      case "Regular Non-Book Booth":
-        price1 = "8,000";
-        break;
-      case "Installation Booth":
-        price1 = "10,000";
-        break;
-      case "Curation Booth":
-        price1 = "50,000";
-        break;
-      default:
-        price1 = "";
-    }
+      const addItem = (html, id) => {
+        const li = document.createElement("li");
+        if (id) li.id = id;
+        li.innerHTML = html;
+        eqUl.insertBefore(li, extra || null);
+      };
 
-    // 價錢顯示
-    if (price1) {
-      if (isEnglishBoothType(boothType)) {
-        document.getElementById("billing1-price").innerHTML =
-          `NTD$${price1} <span style="font-size:1.3rem;">incl. tax</span>`;
-      } else {
-        document.getElementById("billing1-price").innerHTML =
-          price1 + "元 <small>(含稅)</small>";
-      }
+      let hasTable = false;
+      boothPlan.equipment.forEach((line) => {
+        // 第一個桌面 / Table 那行給加購桌子功能（extraTable）使用
+        const isTable = !hasTable && /^(桌面|桌板|table)/i.test(line);
+        if (isTable) hasTable = true;
+        addItem("– " + BoothConfig.smallParens(line), isTable ? "equipment-table" : "");
+      });
+      // 通行憑證數由 updateBadgeCount() 填入
+      addItem("", "equipment-badge");
     }
 
     // 產生連結（現在所有攤種都用台灣付款方式）
@@ -599,21 +472,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         "-booth-fee2026"
       );
     }
-
-    // 控制電力需求顯示（需申報電力的攤別：裝置、策展、食物）
-    const needsElectricity =
-      boothType === "食物酒水攤" ||
-      boothType === "裝置攤" ||
-      boothType === "策展攤" ||
-      boothType === "Installation Booth" ||
-      boothType === "Curation Booth" ||
-      boothType === "Food & Beverage";
-    const electricityRow = document.getElementById("electricity-row");
-    if (electricityRow)
-      electricityRow.style.display = needsElectricity ? "" : "none";
-    const editElectricityRow = document.getElementById("edit-electricity-row");
-    if (editElectricityRow)
-      editElectricityRow.style.display = needsElectricity ? "" : "none";
   }
   updateBoothInfo(boothType);
 
@@ -713,15 +571,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (!electricityList || !electricityTitle) return;
 
     const isForeign = (region || "").trim().toUpperCase() !== "TW";
-    const isInstallation =
-      boothType === "裝置攤" ||
-      boothType === "Installation Booth" ||
-      boothType === "策展攤" ||
-      boothType === "Curation Booth";
-    const isFood =
-      boothType === "食物酒水攤" ||
-      boothType === "Food & Beverage" ||
-      boothType === "食物酒水";
+    // 「攤種設定」electricity 欄有勾 → 需要申報電力
+    const needsElectricity = boothNeedsElectricity;
 
     // 基本三行（中 / 英）
     const basicCN = `
@@ -740,7 +591,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     // 設定上方「電源配置」
     if (isForeign) {
-      if (isInstallation) {
+      if (needsElectricity) {
         electricityTitle.textContent = "Electricity:";
         electricityList.innerHTML = `
           <li>Standard 110v power supply</li>
@@ -755,7 +606,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
     } else {
       // 國內
-      if (isInstallation || isFood) {
+      if (needsElectricity) {
         electricityTitle.textContent = "電源配置：";
         electricityList.innerHTML = `
           <li>供應一般電源110v</li>
@@ -783,9 +634,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     // 統一控制該 row 的顯示（single place）
     const electricityRow = document.getElementById("electricity-row");
     const editElectricityRow = document.getElementById("edit-electricity-row");
-    const showForRow =
-      (!isForeign && (isFood || isInstallation)) ||
-      (isForeign && isInstallation);
+    const showForRow = needsElectricity;
     if (electricityRow) electricityRow.style.display = showForRow ? "" : "none";
     if (editElectricityRow)
       editElectricityRow.style.display = showForRow ? "" : "none";
@@ -1066,25 +915,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     // 判斷是否為英文攤位
     const isEnglishBooth = isEnglishBoothType(boothType);
 
-    // 根據不同攤位類型設定基礎數量
-    switch (boothType) {
-      case "策展攤":
-        baseBadgeCount = 6;
-        break;
-      case "Curation Booth":
-        baseBadgeCount = 6;
-        break;
-      case "書攤":
-      case "創作商品攤":
-      case "裝置攤":
-      case "食物酒水攤":
-      case "Regular Book Booth":
-      case "Regular Non-Book Booth":
-      case "Installation Booth":
-      default:
-        baseBadgeCount = 2;
-        break;
-    }
+    // 基礎數量來自試算表（空間設定 > 攤種設定），沒填就是 2
+    if (boothPlan.badges != null) baseBadgeCount = boothPlan.badges;
 
     // 只顯示基礎數量
     if (isEnglishBooth) {
@@ -1358,9 +1190,19 @@ document.addEventListener("DOMContentLoaded", async function () {
     const now = new Date();
     const publishTime = info.publishTime ? new Date(info.publishTime) : null;
 
-    if (section) {
-      section.style.position = "relative";
-      section.style.overflow = "hidden";
+    // overlay 實際掛載／定位的容器：如果 section 是 <tr>，
+    // 改用它底下的 <td>。<div> 不是合法的 <tr> 子元素，且
+    // position:relative 在 <tr> 上不保證能正確包住 position:absolute
+    // 的子元素（尤其在手機瀏覽器）——包不住的話，這個滿版 overlay
+    // 就會往上找到頁面本身當定位基準，變成整個頁面被「關」起來。
+    const overlayHost =
+      section && section.tagName === "TR"
+        ? section.querySelector("td") || section
+        : section;
+
+    if (overlayHost) {
+      overlayHost.style.position = "relative";
+      overlayHost.style.overflow = "hidden";
     }
 
     // 未公布前
@@ -1386,7 +1228,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const overlay = document.createElement("div");
         overlay.className = "overlay-closed";
         overlay.textContent = "Close";
-        section.appendChild(overlay);
+        (overlayHost || section).appendChild(overlay);
         setTimeout(() => overlay.classList.add("active"), 10);
         section.classList.add("disabled");
         section.style.opacity = 1;
@@ -1400,13 +1242,21 @@ document.addEventListener("DOMContentLoaded", async function () {
             : info.afterMessage;
         if (msg && desc) desc.innerHTML = processAfterMessage(msg);
         // 鐵捲門降到 edit-button-row（編輯按鈕那列）
+        // 注意：overlay 要掛在 <td> 上，不能直接掛在 <tr> 上 ——
+        // <div> 不是合法的 <tr> 子元素，且 position:relative 在 <tr>
+        // 上不保證能正確包住 position:absolute 的子元素（尤其在手機瀏覽器），
+        // 一旦包不住，這個滿版的 overlay 就會往上找到頁面本身當定位基準，
+        // 變成整個頁面被「關」起來。
         const editButtonRow = document.getElementById("edit-button-row");
-        if (editButtonRow && !editButtonRow.querySelector(".overlay-closed")) {
-          editButtonRow.style.pointerEvents = "none";
+        const editButtonCell = editButtonRow
+          ? editButtonRow.querySelector("td")
+          : null;
+        if (editButtonCell && !editButtonCell.querySelector(".overlay-closed")) {
+          editButtonCell.style.pointerEvents = "none";
           const overlay = document.createElement("div");
           overlay.className = "overlay-closed";
           overlay.textContent = "Close";
-          editButtonRow.appendChild(overlay);
+          editButtonCell.appendChild(overlay);
           setTimeout(() => overlay.classList.add("active"), 10);
         }
       }

@@ -71,7 +71,13 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // 只給目前選到的加 <mark>
-    if (section === "dashboard" || section === "open-call" || section === "consignment" || section === "contact" || section === "faq") {
+    if (
+      section === "dashboard" ||
+      section === "open-call" ||
+      section === "consignment" ||
+      section === "contact" ||
+      section === "faq"
+    ) {
       const a = document.getElementById("sidebar-" + section);
       if (a) {
         const p = a.querySelector("p");
@@ -86,8 +92,32 @@ document.addEventListener("DOMContentLoaded", function () {
   const isMobile = window.innerWidth <= 600;
   const displayValue = isMobile ? "block" : "table-cell";
 
-  const OPEN_CALL_IFRAME_LOCAL = "localapplication.html?embed=1";
-  const OPEN_CALL_IFRAME_OVERSEA = "overseaapplication.html?embed=1";
+  function applyPanelPriority(activeEl) {
+    const allPanels = [
+      document.getElementById("edit-brand-page"),
+      document.querySelector(".mid"),
+      document.querySelector(".right"),
+      document.getElementById("edit-account-page"),
+      document.getElementById("account"),
+      document.getElementById("faq"),
+      document.getElementById("contact-method"),
+      document.getElementById("open-call-form"),
+      document.getElementById("open-call-gated"),
+      document.getElementById("consignment-form"),
+    ].filter(Boolean);
+
+    allPanels.forEach((el) => {
+      el.style.zIndex = el === activeEl ? "30" : "0";
+      if (el === activeEl) {
+        el.style.position = "relative";
+      } else if (el.style.position === "relative") {
+        el.style.position = "";
+      }
+    });
+  }
+
+  const OPEN_CALL_IFRAME_LOCAL = "localapplication?embed=1";
+  const OPEN_CALL_IFRAME_OVERSEA = "overseaapplication?embed=1";
 
   /** 若 HTML 仍為舊檔名（如 *_20251218_invite.html），強制改為目前申請頁，避免 iframe 404 */
   function ensureOpenCallIframeSrc() {
@@ -114,8 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const localFrame = document.getElementById("opencall-frame-local");
     const overseaFrame = document.getElementById("opencall-frame-oversea");
     if (!localFrame || !overseaFrame) return;
-    const r =
-      typeof getCookie === "function" ? getCookie("region") || "" : "";
+    const r = typeof getCookie === "function" ? getCookie("region") || "" : "";
     const isTW = r.trim().toUpperCase() === "TW";
     localFrame.classList.toggle("opencall-dashboard-iframe--hidden", !isTW);
     overseaFrame.classList.toggle("opencall-dashboard-iframe--hidden", isTW);
@@ -132,10 +161,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const contact = document.getElementById("contact-method");
     const openCallGated = document.getElementById("open-call-gated");
     const consignmentForm = document.getElementById("consignment-form");
-    const allSections = [mid, right, account, editAccountPage, faq, contact, openCallGated, consignmentForm];
-    
+    const allSections = [
+      mid,
+      right,
+      account,
+      editAccountPage,
+      faq,
+      contact,
+      openCallGated,
+      consignmentForm,
+    ];
+
     // 移除所有 active class 和 inline style
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -145,7 +183,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
     });
-    
+    document.body.classList.remove("disable-body-scroll");
+    document.body.classList.remove("disable-body-scroll");
+    document.body.classList.remove("disable-body-scroll");
+    document.body.classList.remove("disable-body-scroll");
+    document.body.classList.remove("disable-body-scroll");
+    document.body.classList.remove("disable-body-scroll");
+
     // 顯示編輯頁面
     if (editPage) {
       if (isMobile) {
@@ -205,10 +249,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // 控制編輯頁電力需求顯示
-    const boothType = document.getElementById("booth-type")?.textContent.trim();
+    // 是否需要申報電力：由 dashboard-basic.js 依「攤種設定」electricity 欄設定
     const editElectricityRow = document.getElementById("edit-electricity-row");
     if (editElectricityRow) {
-      if (boothType === "食物酒水攤" || boothType === "裝置攤") {
+      if (window.boothNeedsElectricity) {
         editElectricityRow.style.display = "block";
       } else {
         editElectricityRow.style.display = "none";
@@ -227,10 +271,21 @@ document.addEventListener("DOMContentLoaded", function () {
     const openCallForm = document.getElementById("open-call-form");
     const openCallGated = document.getElementById("open-call-gated");
     const consignmentForm = document.getElementById("consignment-form");
-    const allSections = [editBrandPage, mid, right, editPage, account, faq, contact, openCallForm, openCallGated, consignmentForm];
-    
+    const allSections = [
+      editBrandPage,
+      mid,
+      right,
+      editPage,
+      account,
+      faq,
+      contact,
+      openCallForm,
+      openCallGated,
+      consignmentForm,
+    ];
+
     // 移除所有 active class 和 inline style
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -238,19 +293,23 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
           el.style.display = "none";
         }
+        el.style.zIndex = "0";
       }
     });
-    
+
     // 顯示選中的區塊
     if (faq) {
       if (isMobile) {
         faq.classList.add("mobile-active");
+        document.body.classList.add("disable-body-scroll");
       } else {
         faq.style.display = "table-cell";
       }
+      faq.style.zIndex = "30";
+      faq.style.position = "relative";
     }
   };
-  
+
   window.showContactSection = function showContactSection() {
     const editBrandPage = document.getElementById("edit-brand-page");
     const mid = document.querySelector(".mid");
@@ -262,10 +321,21 @@ document.addEventListener("DOMContentLoaded", function () {
     const openCallForm = document.getElementById("open-call-form");
     const openCallGated = document.getElementById("open-call-gated");
     const consignmentForm = document.getElementById("consignment-form");
-    const allSections = [editBrandPage, mid, right, editPage, account, faq, contact, openCallForm, openCallGated, consignmentForm];
-    
+    const allSections = [
+      editBrandPage,
+      mid,
+      right,
+      editPage,
+      account,
+      faq,
+      contact,
+      openCallForm,
+      openCallGated,
+      consignmentForm,
+    ];
+
     // 移除所有 active class 和 inline style
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -273,9 +343,10 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
           el.style.display = "none";
         }
+        el.style.zIndex = "0";
       }
     });
-    
+
     // 顯示選中的區塊
     if (contact) {
       if (isMobile) {
@@ -283,9 +354,11 @@ document.addEventListener("DOMContentLoaded", function () {
       } else {
         contact.style.display = "table-cell";
       }
+      contact.style.zIndex = "30";
+      contact.style.position = "relative";
     }
   };
-  
+
   window.showAccountSection = function showAccountSection() {
     const editBrandPage = document.getElementById("edit-brand-page");
     const mid = document.querySelector(".mid");
@@ -297,10 +370,21 @@ document.addEventListener("DOMContentLoaded", function () {
     const openCallForm = document.getElementById("open-call-form");
     const openCallGated = document.getElementById("open-call-gated");
     const consignmentForm = document.getElementById("consignment-form");
-    const allSections = [editBrandPage, mid, right, editPage, account, faq, contact, openCallForm, openCallGated, consignmentForm];
-    
+    const allSections = [
+      editBrandPage,
+      mid,
+      right,
+      editPage,
+      account,
+      faq,
+      contact,
+      openCallForm,
+      openCallGated,
+      consignmentForm,
+    ];
+
     // 移除所有 active class 和 inline style
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -308,9 +392,10 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
           el.style.display = "none";
         }
+        el.style.zIndex = "0";
       }
     });
-    
+
     // 顯示選中的區塊
     if (account) {
       if (isMobile) {
@@ -318,6 +403,8 @@ document.addEventListener("DOMContentLoaded", function () {
       } else {
         account.style.display = "table-cell";
       }
+      account.style.zIndex = "30";
+      account.style.position = "relative";
     }
   };
 
@@ -327,7 +414,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const mid = document.querySelector(".mid");
     const right = document.querySelector(".right");
     const account = document.querySelector(".account");
-    
+
     if (editPage) {
       editPage.classList.remove("mobile-active");
       if (isMobile) {
@@ -336,7 +423,7 @@ document.addEventListener("DOMContentLoaded", function () {
         editPage.style.display = "none";
       }
     }
-    
+
     // 顯示 dashboard
     if (window.showDashboardSection) {
       window.showDashboardSection();
@@ -347,7 +434,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.closeEditAccountPage = function closeEditAccountPage() {
     const editAccountPage = document.getElementById("edit-account-page");
     const account = document.getElementById("account");
-    
+
     if (editAccountPage) {
       editAccountPage.classList.remove("mobile-active");
       if (isMobile) {
@@ -356,7 +443,7 @@ document.addEventListener("DOMContentLoaded", function () {
         editAccountPage.style.display = "none";
       }
     }
-    
+
     // 顯示 account 區塊
     if (account) {
       if (isMobile) {
@@ -378,10 +465,20 @@ document.addEventListener("DOMContentLoaded", function () {
     const openCallForm = document.getElementById("open-call-form");
     const openCallGated = document.getElementById("open-call-gated");
     const consignmentForm = document.getElementById("consignment-form");
-    const allSections = [editBrandPage, mid, right, editPage, account, faq, contact, openCallGated, consignmentForm];
-    
+    const allSections = [
+      editBrandPage,
+      mid,
+      right,
+      editPage,
+      account,
+      faq,
+      contact,
+      openCallGated,
+      consignmentForm,
+    ];
+
     // 移除所有 active class 和 inline style
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -389,9 +486,10 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
           el.style.display = "none";
         }
+        el.style.zIndex = "0";
       }
     });
-    
+
     syncOpenCallIframeByRegion();
     // 顯示 OPEN CALL 表單
     if (openCallForm) {
@@ -400,6 +498,8 @@ document.addEventListener("DOMContentLoaded", function () {
       } else {
         openCallForm.style.display = "table-cell";
       }
+      openCallForm.style.zIndex = "30";
+      openCallForm.style.position = "relative";
     }
   };
 
@@ -414,9 +514,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const openCallForm = document.getElementById("open-call-form");
     const openCallGated = document.getElementById("open-call-gated");
     const consignmentForm = document.getElementById("consignment-form");
-    const allSections = [editBrandPage, mid, right, editPage, account, faq, contact, openCallForm, consignmentForm];
+    const allSections = [
+      editBrandPage,
+      mid,
+      right,
+      editPage,
+      account,
+      faq,
+      contact,
+      openCallForm,
+      consignmentForm,
+    ];
 
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -424,6 +534,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
           el.style.display = "none";
         }
+        el.style.zIndex = "0";
       }
     });
 
@@ -433,6 +544,8 @@ document.addEventListener("DOMContentLoaded", function () {
       } else {
         openCallGated.style.display = "table-cell";
       }
+      openCallGated.style.zIndex = "30";
+      openCallGated.style.position = "relative";
     }
   };
 
@@ -447,9 +560,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const openCallForm = document.getElementById("open-call-form");
     const openCallGated = document.getElementById("open-call-gated");
     const consignmentForm = document.getElementById("consignment-form");
-    const allSections = [editBrandPage, mid, right, editPage, account, faq, contact, openCallForm, openCallGated];
+    const allSections = [
+      editBrandPage,
+      mid,
+      right,
+      editPage,
+      account,
+      faq,
+      contact,
+      openCallForm,
+      openCallGated,
+    ];
 
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -457,6 +580,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
           el.style.display = "none";
         }
+        el.style.zIndex = "0";
       }
     });
 
@@ -466,14 +590,24 @@ document.addEventListener("DOMContentLoaded", function () {
       } else {
         consignmentForm.style.display = "table-cell";
       }
+      consignmentForm.style.zIndex = "30";
+      consignmentForm.style.position = "relative";
     }
 
     // Send user data to the consignment iframe
     const csIframe = document.getElementById("consignment-iframe");
     if (csIframe && csIframe.contentWindow) {
-      const name  = (document.getElementById("contact-person") || {}).textContent?.trim() || "";
-      const email = (document.getElementById("email") || {}).textContent?.trim() || "";
-      try { csIframe.contentWindow.postMessage({ type: "cs-user-data", name, email }, "*"); } catch (e) {}
+      const name =
+        (document.getElementById("contact-person") || {}).textContent?.trim() ||
+        "";
+      const email =
+        (document.getElementById("email") || {}).textContent?.trim() || "";
+      try {
+        csIframe.contentWindow.postMessage(
+          { type: "cs-user-data", name, email },
+          "*",
+        );
+      } catch (e) {}
     }
   };
 
@@ -488,10 +622,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const openCallForm = document.getElementById("open-call-form");
     const openCallGated = document.getElementById("open-call-gated");
     const consignmentForm = document.getElementById("consignment-form");
-    const allSections = [editBrandPage, editPage, account, faq, contact, openCallForm, openCallGated, consignmentForm];
-    
+    const allSections = [
+      editBrandPage,
+      editPage,
+      account,
+      faq,
+      contact,
+      openCallForm,
+      openCallGated,
+      consignmentForm,
+    ];
+
     // 移除所有 active class 和 inline style
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -499,9 +642,10 @@ document.addEventListener("DOMContentLoaded", function () {
         } else {
           el.style.display = "none";
         }
+        el.style.zIndex = "0";
       }
     });
-    
+
     // 顯示選中的區塊
     if (mid) {
       if (isMobile) {
@@ -509,6 +653,8 @@ document.addEventListener("DOMContentLoaded", function () {
       } else {
         mid.style.display = "table-cell";
       }
+      mid.style.zIndex = "30";
+      mid.style.position = "relative";
     }
     if (right) {
       if (isMobile) {
@@ -516,6 +662,8 @@ document.addEventListener("DOMContentLoaded", function () {
       } else {
         right.style.display = "table-cell";
       }
+      right.style.zIndex = "30";
+      right.style.position = "relative";
     }
   };
 
@@ -525,9 +673,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const mid = document.querySelector(".mid");
     const right = document.querySelector(".right");
     const allSections = [account, mid, right];
-    
+
     // 移除所有 active class 和 inline style
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
         if (isMobile) {
@@ -537,7 +685,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
     });
-    
+
     // 顯示選中的區塊
     if (editAccountPage) {
       if (isMobile) {
@@ -585,7 +733,7 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("open-call-gated"),
       document.getElementById("consignment-form"),
     ];
-    allSections.forEach(el => {
+    allSections.forEach((el) => {
       if (el) {
         el.classList.remove("mobile-active");
       }
@@ -599,14 +747,18 @@ document.addEventListener("DOMContentLoaded", function () {
 window.addEventListener("message", function (e) {
   if (!e.data || e.data.type !== "opencall-submitted") return;
 
-  const POLL_DELAY = 2000;   // 第一次等待 2 秒
+  const POLL_DELAY = 2000; // 第一次等待 2 秒
   const POLL_INTERVAL = 1500; // 每次輪詢間隔
-  const POLL_MAX = 6;         // 最多輪詢 6 次（共約 11 秒）
+  const POLL_MAX = 6; // 最多輪詢 6 次（共約 11 秒）
 
-  const accountVal = (typeof getCookie === "function") ? getCookie("account") : "";
+  const accountVal =
+    typeof getCookie === "function" ? getCookie("account") : "";
 
   function poll(attempt) {
-    if (!accountVal) { window.location.reload(); return; }
+    if (!accountVal) {
+      window.location.reload();
+      return;
+    }
 
     const params = new URLSearchParams({
       action: "get_dashboard_info",
@@ -619,22 +771,28 @@ window.addEventListener("message", function (e) {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: params,
     })
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (data) {
         // 確認報名編號已寫入才 reload
         if (data.success && data.data && data.data["報名編號"]) {
           window.location.reload();
         } else if (attempt < POLL_MAX) {
-          setTimeout(function() { poll(attempt + 1); }, POLL_INTERVAL);
+          setTimeout(function () {
+            poll(attempt + 1);
+          }, POLL_INTERVAL);
         } else {
           // 超時仍 reload，讓使用者看到最新狀態
           window.location.reload();
         }
       })
-      .catch(function() {
+      .catch(function () {
         window.location.reload();
       });
   }
 
-  setTimeout(function() { poll(1); }, POLL_DELAY);
+  setTimeout(function () {
+    poll(1);
+  }, POLL_DELAY);
 });

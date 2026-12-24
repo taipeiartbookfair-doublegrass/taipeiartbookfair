@@ -126,7 +126,7 @@
       style="display: none"
     ></iframe>
     <div class="ETgohome">
-      <a href="index.html">
+      <a href="./">
         <div class="backhome">←</div>
         <div class="backhome-smalltext">B<br />a<br />c<br />k</div></a
       >
@@ -143,7 +143,7 @@
       </div>
       <!-- <div style="font-size: 0.7rem; text-align: center; font-weight: 600">
         For local application →
-        <a href="localapplication.html">本地申請</a>
+        <a href="localapplication">本地申請</a>
       </div> -->
       <br /><br />
       <span class="description-header">Exhibitor's Info</span>
@@ -496,6 +496,48 @@
         </div>
       </div>
 
+      <!-- Participation Time -->
+      <span class="description-header">Participation Time</span>
+      <div class="module-form layout-form-columnized">
+        <div class="column">
+          <span class="from-header">Select the weekend you would like to participate</span>
+          Please select your preferred participation time.
+        </div>
+        <div class="column layout-form-column-grid-2">
+          <span class="from-description-header-ness">Required Question</span>
+
+          <input
+            type="radio"
+            class="form-input-radio"
+            name="entry.20261223"
+            id="OverseaParticipationTime_FirstRound"
+            value="1st round"
+            required
+          />
+          <label for="OverseaParticipationTime_FirstRound" class="form-label">
+            <span class="from-label-header">1st round</span>
+            <span class="from-label-description-header">
+              <br />2027/03/05 – 2027/03/07
+            </span>
+          </label>
+
+          <input
+            type="radio"
+            class="form-input-radio"
+            name="entry.20261223"
+            id="OverseaParticipationTime_SecondRound"
+            value="2nd round"
+            required
+          />
+          <label for="OverseaParticipationTime_SecondRound" class="form-label">
+            <span class="from-label-header">2nd round</span>
+            <span class="from-label-description-header">
+              <br />2027/03/12 – 2027/03/14
+            </span>
+          </label>
+        </div>
+      </div>
+
       <span class="description-header">Preferred Booth Type</span>
       <div class="module-form layout-form-columnized">
         <!--Preferred Booth Type-->
@@ -512,100 +554,23 @@
           acceptance. Accepted applicants must complete booth fee payment within
           two weeks, otherwise participation will be automatically cancelled.
         </div>
-        <div class="column layout-form-column-grid-1">
+        <div class="column layout-form-column-grid-1" id="booth-type-options" data-form="oversea">
+          <!-- 攤種選項由 js/main.js 依試算表「攤種設定」產生 -->
           <span class="from-description-header-ness">Required Question</span>
-          <span class="from-description-header">
-            Regular Book Booth. For exhibitors whose primary practice or sales
-            focus on books. Applicants must submit at least three previously
-            published titles and relevant review materials.
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_LargeBookStalls"
-            value="Regular Book Booth"
-            required
-          />
-          <label for="PreferredBoothType_LargeBookStalls" class="form-label">
-            <span class="from-label-header">Regular Book Booth</span>
-            <span class="from-label-sub-header" style="font-weight: 200"
-              >&nbsp; NTD$5,000 incl. tax</span
-            ><br />
-            <span class="from-label-description-header">
-              Includes: 120 × 60 cm table ×1, chairs ×2, passes ×2, TPABF
-              Catalog ×1 (one page featured)
-            </span>
-          </label>
+          <span>Loading booth types...</span>
+        </div>
 
-          <span class="from-description-header">
-            Regular Non-Book Booth. For exhibitors whose main works or products
-            are non-book items.
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_CreativeProducts"
-            value="Regular Non-Book Booth"
-            required
-          />
-          <label for="PreferredBoothType_CreativeProducts" class="form-label">
-            <span class="from-label-header">Regular Non-Book Booth</span>
-            <span class="from-label-sub-header" style="font-weight: 200"
-              >&nbsp; NTD$8,000 incl. tax</span
-            ><br />
-            <span class="from-label-description-header">
-              Includes: 120 × 60 cm table ×1, chairs ×2, passes ×2, TPABF
-              Catalog ×1 (one page featured)
-            </span>
-          </label>
-
-          <span class="from-description-header">
-            Installation Booth. For exhibitors presenting large-scale
-            installations or spatial works.
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_Curation"
-            value="Installation Booth"
-            required
-          />
-          <label for="PreferredBoothType_Curation" class="form-label">
-            <span class="from-label-header">Installation Booth</span>
-            <span class="from-label-sub-header" style="font-weight: 200"
-              >&nbsp; NTD$10,000 incl. tax</span
-            ><br />
-            <span class="from-label-description-header">
-              Includes: 1.5 m × 1.5 m space, passes ×2, TPABF Catalog ×1 (one
-              page featured)
-            </span>
-          </label>
-
-          <span class="from-description-header">
-            Curation Booth. For exhibitors who need a larger space to display a
-            significant amount of work.
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_CurationBooth"
-            value="Curation Booth"
-            required
-          />
-          <label for="PreferredBoothType_CurationBooth" class="form-label">
-            <span class="from-label-header">Curation Booth</span>
-            <span class="from-label-sub-header" style="font-weight: 200"
-              >&nbsp; NTD$50,000 incl. tax</span
-            ><br />
-            <span class="from-label-description-header">
-              Includes: 3m*3m space, 120 × 60 cm table ×2, chairs ×4, passes ×6,
-              TPABF Catalog ×1 (one page featured)
-            </span>
-          </label>
+        <!-- Booth Space Category -->
+        <div class="column" id="booth-space-category" style="display: none">
+          <span class="from-header">Booth Space Category</span>
+          Please select a full booth or half booth space according to your needs.
+        </div>
+        <div
+          class="column layout-form-column-grid-2"
+          id="booth-space-options"
+          style="display: none"
+        >
+          <!-- 空間選項由 js/main.js 依試算表「空間設定」產生 -->
         </div>
       </div>
 
@@ -931,6 +896,7 @@
         <div
           class="column question-ProductLinks"
           id="productLink"
+          data-q="product"
           style="display: none"
         >
           <span class="from-header">Product Description</span>
@@ -939,6 +905,7 @@
         <div
           class="column layout-form-column-grid-1 question-ProductLinks"
           id="productLink-l"
+          data-q="product"
           style="display: none"
         >
           <span class="from-description-header-ness">Required Question</span
@@ -955,6 +922,7 @@
         <div
           class="column question-WorkLinks"
           id="uploadArtwork"
+          data-q="portfolio"
           style="display: none"
         >
           <span class="from-header">Portfolio Upload</span>
@@ -975,6 +943,7 @@
         <div
           class="column layout-form-column-grid-1 question-ProductLinks"
           id="uploadArtwork-l"
+          data-q="portfolio"
           style="display: none"
         >
           <span class="from-description-header-ness">
@@ -1006,6 +975,7 @@
         <div
           class="column question-PlanLinks"
           id="proposalLink"
+          data-q="proposal"
           style="display: none"
         >
           <span class="from-header">Proposal Plan</span>
@@ -1015,6 +985,7 @@
         <div
           class="column layout-form-column-grid-1 question-PlanLinks"
           id="proposalLink-l"
+          data-q="proposal"
           style="display: none"
         >
           <span class="from-description-header-ness">
@@ -1046,6 +1017,7 @@
         <div
           class="column question-CurationLinks"
           id="curationLink"
+          data-q="curation"
           style="display: none"
         >
           <span class="from-header"
@@ -1062,6 +1034,7 @@
         <div
           class="column layout-form-column-grid-1 question-CurationLinks"
           id="curationLink-l"
+          data-q="curation"
           style="display: none"
         >
           <span class="from-description-header-ness">
@@ -1231,6 +1204,7 @@
 
     <script src="js/uploadoversea.js"></script>
     <script src="js/identity.js"></script>
+    <script src="js/booth-config.js"></script>
     <script src="js/main.js"></script>
     <script src="js/yes.js"></script>
     <script src="js/password.js"></script>

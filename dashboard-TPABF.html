@@ -39,7 +39,8 @@
       defer
     ></script>
     <script src="js/cookie.js?v=20260512c"></script>
-    <script src="js/dashboard-basic.js?v=20260513a"></script>
+    <script src="js/booth-config.js?v=20261223a"></script>
+    <script src="js/dashboard-basic.js?v=20261223a"></script>
     <script src="js/edit-profile.js?v=20260512c"></script>
     <!-- JsBarcode library for barcode generation -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
@@ -135,7 +136,7 @@
           </a>
           <!-- ...existing code... -->
           <a
-            href="index.html"
+            href="./"
             style="text-decoration: none"
             onclick="logoutAndRedirect(event);"
           >
@@ -155,7 +156,7 @@
                     "=;expires=" + new Date().toUTCString() + ";path=/"
                   );
               });
-              window.location.href = "index.html";
+              window.location.href = "./";
             }
           </script>
         </td>
@@ -311,8 +312,8 @@
               </tr>
 
               <!-- 編輯按鈕 -->
-              <tr id="edit-button-row" style="background-color: black; text-align: right; position: relative">
-                <td colspan="2" style="padding: 2px 5px;">
+              <tr id="edit-button-row" style="background-color: black; text-align: right;">
+                <td colspan="2" style="padding: 2px 5px; position: relative; overflow: hidden;">
                   <span
                     id="edit-button-ddl"
                     data-ddl="electricity-row"
@@ -462,7 +463,8 @@
                       value=""
                       style="width: 95%"
                       id="brandName-edit"
-                      maxlength="150"
+                      pattern="^[a-zA-Z\u0100-\u024F0-9\s\-_]*$"
+                      maxlength="80"
                       required
                     />
                   </td>
@@ -477,7 +479,8 @@
                       value=""
                       style="width: 95%"
                       id="brandName-original-edit"
-                      maxlength="150"
+                      maxlength="80"
+                      title="請勿輸入特殊符號；可不填"
                     />
                   </td>
                 </tr>
@@ -1331,13 +1334,15 @@
         <!-- 帳號完 -->
 
         <!-- faq -->
-        <td class="admin" id="faq" style="display: none">
+        <td class="admin" id="faq" style="display: none; padding: 0;">
           <div class="scroll-inner">
             <iframe
-              class="faq-pdf-embed"
-              src="dashboard/faq.pdf"
-              width="100%"
+              id="faq-pdf-frame"
+              class="faq-pdf-frame"
               title="FAQ PDF"
+              src="dashboard/faq.pdf"
+              type="application/pdf"
+              style="border: 0; width: 100%; height: 100%; min-height: 70vh; background: #fff;"
             ></iframe>
           </div>
         </td>
@@ -1380,13 +1385,13 @@
               id="opencall-frame-local"
               class="opencall-dashboard-iframe"
               title="Open Call — 本地申請"
-              src="localapplication.html?embed=1"
+              src="localapplication?embed=1"
             ></iframe>
             <iframe
               id="opencall-frame-oversea"
               class="opencall-dashboard-iframe opencall-dashboard-iframe--hidden"
               title="Open Call — Overseas Application"
-              src="overseaapplication.html?embed=1"
+              src="overseaapplication?embed=1"
             ></iframe>
           </div>
         </td>
@@ -1396,7 +1401,7 @@
           <iframe
             id="consignment-iframe"
             title="寄售申請 Consignment"
-            src="consignment.html"
+            src="consignment"
             style="width:100%; height:100vh; border:none; display:block;"
           ></iframe>
         </td>
@@ -1478,6 +1483,6 @@
     <!-- ── /Clickwrap Consent Modal ── -->
 
     <script src="js/dashboardupload/upload_dashboard.js?v=20260512c"></script>
-    <script src="js/dashboard-body.js?v=20260513a"></script>
+    <script src="js/dashboard-body.js?v=20261223a"></script>
   </body>
 </html>

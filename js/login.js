@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", function () {
         setCookie("login", "success", 21600);
 
         // alert("登入成功！Login successful!");
-        window.location.href = "dashboard-TPABF.html";
+        window.location.href = "dashboard-TPABF";
       } else {
         alert(data.message || data.error || "Login failed, please try again.");
       }

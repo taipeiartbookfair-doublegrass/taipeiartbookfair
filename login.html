@@ -230,8 +230,18 @@
       }
 
     </style>
+    <link rel="stylesheet" href="css/auth.css?v=20261224a" />
   </head>
   <body>
+    <!-- 跟主頁一樣的頂部導覽（樣式在 css/auth.css） -->
+    <header class="auth-header">
+      <ul class="auth-nav">
+        <li><a href="https://www.taipeiartbookfair.com">HOME</a></li>
+        <li><a href="https://shop.taipeiartbookfair.com/" target="_blank">STORE</a></li>
+        <li><a href="about">ABOUT</a></li>
+      </ul>
+    </header>
+
     <!-- <div class="undermaintenance">
       <p>徵件期間，攤商管理頁面暫停開放。<br />
         The exhibitor management page will be temporarily closed during the open-call period.<br />
@@ -255,12 +265,16 @@
           <input type="password" name="password" id="password" required />
         </div>
         <div class="sub-actions">
-          <a href="forgotpassword.html" class="fp"
+          <a href="forgotpassword" class="fp"
             >忘記密碼？Forgot Password?</a
           >
         </div>
         <div class="submit-box">
           <button type="submit">登入 Log In</button>
+        </div>
+        <div class="signup-box">
+          <span class="signup-hint">還沒有帳號？Don't have an account?</span>
+          <a href="signup" class="auth-btn-secondary">註冊 Sign Up</a>
         </div>
       </form>
       <div id="login-loading" style="cursor: pointer; position: relative">
@@ -281,7 +295,7 @@
         />
       </div>
     </div>
-    <a href="https://taipeiartbookfair.com"><div class="back">回主頁 Back</div></a>
+    <a href="https://taipeiartbookfair.com/"><div class="back">回主頁 Back</div></a>
     <script src="js/cookie.js"></script>
     <script src="js/login.js"></script>
     <script>

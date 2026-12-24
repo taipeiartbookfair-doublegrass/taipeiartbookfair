@@ -25,6 +25,13 @@
         margin: 0;
         padding: 1rem 0.75rem 2rem;
       }
+      /* 暫時隱藏裝置類與策展相關問題 */
+      #proposalLink,
+      #proposalLink-l,
+      #curationLink,
+      #curationLink-l {
+        display: none !important;
+      }
     </style>
 
     <!-- Google tag (gtag.js) -->
@@ -126,7 +133,7 @@
       style="display: none"
     ></iframe>
     <div class="ETgohome">
-      <a href="index.html">
+      <a href="./">
         <div class="backhome">←</div>
         <div class="backhome-smalltext">回<br />主<br />頁</div></a
       >
@@ -141,9 +148,6 @@
       <div style="font-size: 1rem; text-align: center; font-weight: 600">
         本地申請<br />TAIPEI ART BOOK FAIR OPEN CALL
       </div>
-      <!-- <div style="font-size: 0.7rem; text-align: center; font-weight: 600">
-        海外申請請移駕至 → <a href="overseaapplication.html">Oversea Panel</a>
-      </div> -->
       <br /><br />
       <span class="description-header">Exhibitor's Info</span>
       <div class="module-form layout-form-columnized">
@@ -462,7 +466,7 @@
             <span class="from-label-header">2025</span>
             <span class="from-label-description-header">無限柔軟</span>
           </label>
-                    <input
+          <input
             type="checkbox"
             class="form-input-checkbox"
             name="entry.1734398784"
@@ -473,10 +477,52 @@
             <span class="from-label-header">2026</span>
             <span class="from-label-description-header">小動作</span>
           </label>
-
         </div>
       </div>
 
+      <!-- 參與時間 -->
+      <span class="description-header">Participation Time</span>
+      <div class="module-form layout-form-columnized">
+        <div class="column">
+          <span class="from-header">選擇您欲報名的週末</span>
+          請選擇您可參與的時間段。
+        </div>
+        <div class="column layout-form-column-grid-2">
+          <span class="from-description-header-ness">必填問題</span>
+
+          <input
+            type="radio"
+            class="form-input-radio"
+            name="entry.20261223"
+            id="ParticipationTime_FirstRound"
+            value="1st round"
+            required
+          />
+          <label for="ParticipationTime_FirstRound" class="form-label">
+            <span class="from-label-header">1st round</span>
+            <span class="from-label-description-header">
+              <br />2027/03/05 – 2027/03/07
+            </span>
+          </label>
+
+          <input
+            type="radio"
+            class="form-input-radio"
+            name="entry.20261223"
+            id="ParticipationTime_SecondRound"
+            value="2nd round"
+            required
+          />
+          <label for="ParticipationTime_SecondRound" class="form-label">
+            <span class="from-label-header">2nd round</span>
+            <span class="from-label-description-header">
+              <br />2027/03/12 – 2027/03/14
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!--Preferred Booth Type-->
       <span class="description-header">Preferred Booth Type</span>
       <div class="module-form layout-form-columnized">
         <!--Preferred Booth Type-->
@@ -488,107 +534,26 @@
           <br />
           錄取時將通知檯面尺寸與細項，錄取後請於兩週內完成攤位費用繳交，逾時將自動取消參與資格。
         </div>
-        <div class="column layout-form-column-grid-1">
+        <div
+          class="column layout-form-column-grid-1"
+          id="booth-type-options"
+          data-form="local"
+        >
+          <!-- 攤種選項由 js/main.js 依試算表「攤種設定」產生 -->
           <span class="from-description-header-ness">必填問題</span>
-          <span class="from-description-header">
-            書攤類．
-            針對以書本為主要創作／販售的參展單位，申請時需提出三本以上已出版刊物及審查資料。
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_LargeBookStalls"
-            value="書攤"
-            required
-          />
-          <label for="PreferredBoothType_LargeBookStalls" class="form-label">
-            <span class="from-label-header">ㄧ般書攤</span>
-            <span class="from-label-sub-header">5,000 元（含稅）</span><br />
-            <span class="from-label-description-header">
-              • 基礎設備：桌面（120*60cm) 1 個、椅子 2 張、工作證 2 張、草率簿 1
-              本（含露出一面）
-            </span>
-          </label>
-
-          <span class="from-description-header">
-            非書（創作）攤．針對以非書類型為主要創作／販售的參展單位。
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_CreativeProducts"
-            value="創作商品"
-            required
-          />
-          <label for="PreferredBoothType_CreativeProducts" class="form-label">
-            <span class="from-label-header">非書（創作）攤</span>
-            <span class="from-label-sub-header">8,000 元（含稅）</span><br />
-            <span class="from-label-description-header">
-              • 基礎設備：桌面（120*60cm) 1 個、椅子 2 張、工作證 2 張、草率簿 1
-              本（含露出一面）
-            </span>
-          </label>
-
-          <span class="from-description-header">
-            裝置類．針對大型裝置或空間創作為主的參展單位。
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_Curation"
-            value="裝置類"
-            required
-          />
-          <label for="PreferredBoothType_Curation" class="form-label">
-            <span class="from-label-header">裝置攤</span>
-            <span class="from-label-sub-header">10,000 元（含稅）</span><br />
-            <span class="from-label-description-header">
-              • 基礎設備：1.5M*1.5M空地、工作證 2 張、草率簿 1 本（含露出一面）
-            </span>
-          </label>
-
-          <span class="from-description-header">
-            策展攤．針對有大量作品展示需求的參展單位。
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_CurationBooth"
-            value="策展"
-            required
-          />
-          <label for="PreferredBoothType_CurationBooth" class="form-label">
-            <span class="from-label-header">策展攤</span>
-            <span class="from-label-sub-header">50,000 元（含稅）</span><br />
-            <span class="from-label-description-header">
-              • 基礎設備：3M*3M空間、桌面（120*60cm) 2 個、椅子 4 張、工作證 6
-              張、草率簿 1 本（含露出一面）
-            </span>
-          </label>
-
-          <span class="from-description-header">
-            食物酒水攤．針對以食物或飲品為主要販售類型的單位。
-          </span>
-          <input
-            type="radio"
-            class="form-input-radio"
-            name="entry.133172086"
-            id="PreferredBoothType_FoodBeverages"
-            value="食物酒水"
-            required
-          />
-          <label for="PreferredBoothType_FoodBeverages" class="form-label">
-            <span class="from-label-header">食物酒水攤</span>
-            <span class="from-label-sub-header">13,000 元（含稅）</span><br />
-            <span class="from-label-description-header">
-              • 基礎設備：桌面（180*60cm) 1 個、椅子 2 張、工作證 2 張、草率簿 1
-              本（含露出一面）
-            </span>
-          </label>
+          <span>攤種載入中⋯</span>
+        </div>
+        <!-- 空間類別 -->
+        <div class="column" id="booth-space-category" style="display: none">
+          <span class="from-header">空間類別</span>
+          請依需求選擇「全攤」或「半攤」空間。
+        </div>
+        <div
+          class="column layout-form-column-grid-2"
+          id="booth-space-options"
+          style="display: none"
+        >
+          <!-- 空間選項由 js/main.js 依試算表「空間設定」產生 -->
         </div>
       </div>
 
@@ -665,6 +630,7 @@
         <div
           class="column question-ProductLinks"
           id="productLink"
+          data-q="product"
           style="display: none"
         >
           <span class="from-header">販售商品描述</span>
@@ -673,6 +639,7 @@
         <div
           class="column layout-form-column-grid-1 question-ProductLinks"
           id="productLink-l"
+          data-q="product"
           style="display: none"
         >
           <span class="from-description-header-ness">必填問題</span><br />
@@ -688,6 +655,7 @@
         <div
           class="column question-WorkLinks"
           id="uploadArtwork"
+          data-q="portfolio"
           style="display: none"
         >
           <span class="from-header">作品上傳</span>
@@ -700,6 +668,7 @@
         <div
           class="column layout-form-column-grid-1 question-ProductLinks"
           id="uploadArtwork-l"
+          data-q="portfolio"
           style="display: none"
         >
           <span class="from-description-header-ness">
@@ -729,6 +698,7 @@
         <div
           class="column question-PlanLinks"
           id="proposalLink"
+          data-q="proposal"
           style="display: none"
         >
           <span class="from-header">企劃書連結</span>
@@ -737,6 +707,7 @@
         <div
           class="column layout-form-column-grid-1 question-PlanLinks"
           id="proposalLink-l"
+          data-q="proposal"
           style="display: none"
         >
           <span class="from-description-header-ness">
@@ -766,6 +737,7 @@
         <div
           class="column question-CurationLinks"
           id="curationLink"
+          data-q="curation"
           style="display: none"
         >
           <span class="from-header">作品集或策展攤設計企劃</span>
@@ -776,6 +748,7 @@
         <div
           class="column layout-form-column-grid-1 question-CurationLinks"
           id="curationLink-l"
+          data-q="curation"
           style="display: none"
         >
           <span class="from-description-header-ness">
@@ -912,6 +885,7 @@
 
     <script src="js/upload.js"></script>
     <script src="js/identity2.js"></script>
+    <script src="js/booth-config.js"></script>
     <script src="js/main.js"></script>
     <!-- <script src="js/jump.js"></script> -->
     <script src="js/yes.js"></script>

@@ -1,114 +1,181 @@
-// 監聽"PreferredBoothType"欄位的變化，根據攤位類型顯示/隱藏 Portfolio Upload、Product Description 等區塊
-var boothTypeDisplayInited = false;
-function initBoothTypeDisplay() {
-  if (boothTypeDisplayInited) return;
-  boothTypeDisplayInited = true;
-  const boothTypeRadios = document.querySelectorAll(
-    'input[name="entry.133172086"]'
-  );
-  const proposalLink = document.getElementById("proposalLink");
-  const proposalLinkl = document.getElementById("proposalLink-l");
-  const productLink = document.getElementById("productLink");
-  const productLinkl = document.getElementById("productLink-l");
-  const artworkUpload = document.getElementById("uploadArtwork");
-  const artworkUploadl = document.getElementById("uploadArtwork-l");
-  const curationLink = document.getElementById("curationLink");
-  const curationLinkl = document.getElementById("curationLink-l");
+// 報名表：攤種選項、空間選項、選了攤種之後要顯示哪些題目
+// 全部由試算表「攤種設定」「空間設定」控制（透過 js/booth-config.js 讀取）
+//
+// ▸ 攤種選項畫在 #booth-type-options（data-form="local" 或 "oversea"）
+// ▸ 空間選項畫在 #booth-space-options
+// ▸ 題目區塊加上 data-q="xxx"，攤種設定的「q_xxx」欄有勾才會顯示
+//   例：<div data-q="product"> ↔ 欄位 q_product
+//   新增題目：HTML 加區塊並標 data-q="新名字"，試算表加一欄 q_新名字 即可
+(function () {
+  var BOOTH_NAME = "entry.133172086";
+  var SPACE_NAME = "entry.20030810";
+  var config = null;
+  var inited = false;
 
-  // 如果元素不存在（某些頁面可能沒有），則直接返回
-  if (!proposalLink || !proposalLinkl || !productLink || !productLinkl || !artworkUpload || !artworkUploadl) {
-    return;
+  function $(id) {
+    return document.getElementById(id);
   }
 
-  // 根據選擇的攤位類型顯示或隱藏元素
-  // 支援中文（本地表單 localapplication.html）與英文（海外表單 overseaapplication.html）攤位類型
-  function updateFormDisplay() {
-    const selectedBoothType = document.querySelector(
-      'input[name="entry.133172086"]:checked'
+  function escapeAttr(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
+
+  // 儲存格內容：換行轉 <br />，其餘照原樣（可以寫 HTML）
+  function cellHtml(s) {
+    return BoothConfig.str(s).replace(/\r?\n/g, "<br />");
+  }
+
+  function forThisForm(row, form) {
+    return (
+      BoothConfig.isOn(row.active) &&
+      BoothConfig.str(row.form).toLowerCase() === form
     );
-
-    if (selectedBoothType) {
-      const boothValue = selectedBoothType.value;
-
-      // 裝置類 / Installation Booth：需要 Portfolio Upload + Proposal Plan
-      if (boothValue === "裝置類" || boothValue === "Installation Booth") {
-        proposalLink.style.display = "block";
-        productLink.style.display = "none";
-        artworkUpload.style.display = "block";
-        proposalLinkl.style.display = "block";
-        productLinkl.style.display = "none";
-        artworkUploadl.style.display = "block";
-        if (curationLink) curationLink.style.display = "none";
-        if (curationLinkl) curationLinkl.style.display = "none";
-      }
-      // 書攤 / Regular Book Booth：需要 Product Description + Portfolio Upload（含條件式錄取說明）
-      else if (boothValue === "書攤" || boothValue === "Regular Book Booth") {
-        proposalLink.style.display = "none";
-        productLink.style.display = "block";
-        artworkUpload.style.display = "block";
-        proposalLinkl.style.display = "none";
-        productLinkl.style.display = "block";
-        artworkUploadl.style.display = "block";
-        if (curationLink) curationLink.style.display = "none";
-        if (curationLinkl) curationLinkl.style.display = "none";
-      }
-      // 非書（創作）攤 / Regular Non-Book Booth：需要 Product Description + Portfolio Upload
-      else if (boothValue === "創作商品" || boothValue === "Regular Non-Book Booth") {
-        proposalLink.style.display = "none";
-        productLink.style.display = "block";
-        artworkUpload.style.display = "block";
-        proposalLinkl.style.display = "none";
-        productLinkl.style.display = "block";
-        artworkUploadl.style.display = "block";
-        if (curationLink) curationLink.style.display = "none";
-        if (curationLinkl) curationLinkl.style.display = "none";
-      }
-      // 食物酒水攤：只需要 Product Description，不需要 Portfolio Upload
-      else if (boothValue === "食物酒水") {
-        proposalLink.style.display = "none";
-        productLink.style.display = "block";
-        artworkUpload.style.display = "none";
-        proposalLinkl.style.display = "none";
-        productLinkl.style.display = "block";
-        artworkUploadl.style.display = "none";
-        if (curationLink) curationLink.style.display = "none";
-        if (curationLinkl) curationLinkl.style.display = "none";
-      }
-      // 策展攤 / Curation Booth：需要 Portfolio Upload + Curation Booth Design Plan
-      else if (boothValue === "策展攤" || boothValue === "Curation Booth") {
-        proposalLink.style.display = "none";
-        productLink.style.display = "none";
-        artworkUpload.style.display = "block";
-        proposalLinkl.style.display = "none";
-        productLinkl.style.display = "none";
-        artworkUploadl.style.display = "block";
-        if (curationLink) curationLink.style.display = "block";
-        if (curationLinkl) curationLinkl.style.display = "block";
-      }
-      else {
-        proposalLink.style.display = "none";
-        productLink.style.display = "none";
-        artworkUpload.style.display = "none";
-        proposalLinkl.style.display = "none";
-        productLinkl.style.display = "none";
-        artworkUploadl.style.display = "none";
-        if (curationLink) curationLink.style.display = "none";
-        if (curationLinkl) curationLinkl.style.display = "none";
-      }
-    }
   }
 
-  // 監聽攤位類型的選擇改變事件
-  boothTypeRadios.forEach((radio) => {
-    radio.addEventListener("change", updateFormDisplay);
-  });
+  function renderBooths(container, form, english) {
+    var booths = config.booths.filter(function (b) {
+      return forThisForm(b, form);
+    });
+    var html =
+      '<span class="from-description-header-ness">' +
+      (english ? "Required Question" : "必填問題") +
+      "</span>";
 
-  // 初始更新（一載入就根據目前選項顯示對應區塊）
-  updateFormDisplay();
-}
+    booths.forEach(function (b, i) {
+      var id = "PreferredBoothType_" + i;
+      var plan = BoothConfig.resolvePlan(b, null);
+      // 有空間選項的攤種，金額顯示在空間選項上；沒有的才顯示在攤種上
+      var sub =
+        !BoothConfig.isOn(b.space) && plan.price != null
+          ? BoothConfig.formatPrice(plan.price, english)
+          : "";
+      html +=
+        '<span class="from-description-header">' + cellHtml(b.intro) + "</span>" +
+        '<input type="radio" class="form-input-radio" name="' + BOOTH_NAME +
+        '" id="' + id + '" value="' + escapeAttr(BoothConfig.str(b.value)) + '" required />' +
+        '<label for="' + id + '" class="form-label">' +
+        '<span class="from-label-header">' + cellHtml(b.label || b.value) + "</span>" +
+        (sub ? '<span class="from-label-sub-header">' + sub + "</span>" : "") +
+        "<br />" +
+        (BoothConfig.str(b.desc)
+          ? '<span class="from-label-description-header">' + cellHtml(b.desc) + "</span>"
+          : "") +
+        "</label>";
+    });
 
-document.addEventListener("DOMContentLoaded", initBoothTypeDisplay);
-// 若腳本在 body 底載入，DOM 可能已就緒，DOMContentLoaded 可能已觸發，故額外檢查並執行一次
-if (document.readyState !== "loading") {
-  initBoothTypeDisplay();
-}
+    if (!booths.length) {
+      html += english
+        ? "<span>Applications are currently closed.</span>"
+        : "<span>目前沒有開放報名的攤種。</span>";
+    }
+    container.innerHTML = html;
+  }
+
+  function renderSpaces(container, form, english) {
+    if (!container) return;
+    var spaces = config.spaces.filter(function (s) {
+      return forThisForm(s, form);
+    });
+    var html =
+      '<span class="from-description-header-ness">' +
+      (english ? "Required Question" : "必填問題") +
+      "</span>";
+
+    spaces.forEach(function (s, i) {
+      var id = "BoothSpace_" + i;
+      var plan = BoothConfig.resolvePlan(null, s);
+      html +=
+        '<input type="radio" class="form-input-radio" name="' + SPACE_NAME +
+        '" id="' + id + '" value="' + escapeAttr(BoothConfig.str(s.value)) + '" />' +
+        '<label for="' + id + '" class="form-label">' +
+        '<span class="from-label-header">' + cellHtml(s.label || s.value) + "</span>" +
+        (plan.price != null
+          ? '<span class="from-label-sub-header">' + BoothConfig.formatPrice(plan.price, english) + "</span>"
+          : "") +
+        "<br />" +
+        (BoothConfig.str(s.desc)
+          ? '<span class="from-label-description-header">' + cellHtml(s.desc) + "</span>"
+          : "") +
+        (BoothConfig.str(s.note)
+          ? '<span class="from-description-header">' + cellHtml(s.note) + "</span>"
+          : "") +
+        "</label>";
+    });
+    container.innerHTML = html;
+  }
+
+  function selectedBooth() {
+    if (!config) return null;
+    var checked = document.querySelector('input[name="' + BOOTH_NAME + '"]:checked');
+    return checked ? BoothConfig.findByValue(config, checked.value) : null;
+  }
+
+  function updateSpaceDisplay(show) {
+    var category = $("booth-space-category");
+    var options = $("booth-space-options");
+    if (category) category.style.display = show ? "block" : "none";
+    if (options) options.style.display = show ? "grid" : "none";
+    document.querySelectorAll('input[name="' + SPACE_NAME + '"]').forEach(function (radio) {
+      radio.required = show;
+      if (!show) radio.checked = false;
+    });
+  }
+
+  function updateFormDisplay() {
+    var booth = selectedBooth();
+
+    document.querySelectorAll("[data-q]").forEach(function (block) {
+      var show = !!booth && BoothConfig.isOn(booth["q_" + block.dataset.q]);
+      block.style.display = show ? "block" : "none";
+      // 隱藏的題目不能是必填，不然會擋住送出
+      block.querySelectorAll("input, textarea, select").forEach(function (field) {
+        if (field.dataset.wasRequired === undefined) {
+          field.dataset.wasRequired = field.required ? "1" : "";
+        }
+        field.required = show && field.dataset.wasRequired === "1";
+      });
+    });
+
+    updateSpaceDisplay(!!booth && BoothConfig.isOn(booth.space));
+  }
+
+  function init() {
+    if (inited) return;
+    var container = $("booth-type-options");
+    if (!container || !window.BoothConfig) return;
+    inited = true;
+
+    var form = (container.dataset.form || "local").toLowerCase();
+    var english = form === "oversea";
+
+    updateFormDisplay(); // 先把所有條件題目藏起來
+
+    BoothConfig.load()
+      .then(function (c) {
+        config = c;
+        renderBooths(container, form, english);
+        renderSpaces($("booth-space-options"), form, english);
+        updateFormDisplay();
+        document.dispatchEvent(new CustomEvent("boothconfig:ready"));
+      })
+      .catch(function (err) {
+        console.error("攤種設定載入失敗:", err);
+        container.innerHTML = english
+          ? "<span>Failed to load booth types. Please reload the page.</span>"
+          : "<span>攤種載入失敗，請重新整理頁面。</span>";
+      });
+
+    document.addEventListener("change", function (e) {
+      if (e.target && e.target.name === BOOTH_NAME) updateFormDisplay();
+    });
+  }
+
+  // 給 identity.js / upload.js 用
+  window.BoothForm = {
+    selectedBooth: selectedBooth,
+    BOOTH_NAME: BOOTH_NAME,
+  };
+
+  document.addEventListener("DOMContentLoaded", init);
+  if (document.readyState !== "loading") init();
+})();

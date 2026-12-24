@@ -67,9 +67,11 @@ th {
   margin: 0;
 }
 .sidebar p {
-  font-size: 0.8rem;
+  font-size: clamp(0.55rem, 0.75vw, 0.8rem);
   padding: 8px;
   margin: 0;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .sidebar-hr {
   border: 0;
@@ -132,7 +134,7 @@ td.admin#consignment-form {
   display: block;
   background: transparent;
 }
-/* FAQ：PDF 嵌入改為視窗比例高度，不再固定 600px */
+/* FAQ：PDF 直接用 iframe 嵌入 */
 #faq.admin {
   overflow: hidden !important;
 }
@@ -142,17 +144,26 @@ td.admin#consignment-form {
   height: 100vh;
   max-height: 100vh;
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
   padding-bottom: 0;
   box-sizing: border-box;
 }
-#faq .faq-pdf-embed {
+#faq.admin > .scroll-inner > .faq-pdf-frame {
   flex: 1 1 auto;
   width: 100%;
   min-height: 0;
   height: 100%;
-  border: 1px solid #ddd;
+  background: #fff;
+  display: block;
   box-sizing: border-box;
+}
+
+.faq-pdf-page,
+.faq-pdf-viewer,
+.faq-pdf-loading,
+.faq-pdf-error {
+  display: none;
 }
 /* 避免全域 h3 的裝飾用超大字級壓縮 FAQ PDF 區 */
 #faq.admin .scroll-inner > h3 {
@@ -532,6 +543,31 @@ html::-webkit-scrollbar-thumb:hover {
   transition: transform 5s cubic-bezier(0.77, 0, 0.18, 1);
 }
 
+/* Mobile: make dashboard FAQ non-scrollable when opened */
+@media (max-width: 600px) {
+  #faq.mobile-active {
+    touch-action: none !important;
+  }
+  /* allow the scroll-inner (which now holds the PDF.js-rendered <canvas> pages)
+     to scroll on mobile. touch-action: none on #faq above blocks touch
+     gestures for its whole subtree (the used value is the intersection of an
+     element's and its ancestors' touch-action) — overflow:auto alone doesn't
+     undo that, so touch-action has to be reopened explicitly here. */
+  #faq.mobile-active .scroll-inner {
+    overflow: auto !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
+/* Body scroll lock used when a modal-like section (FAQ) is active on mobile */
+.disable-body-scroll {
+  overflow: hidden !important;
+  position: fixed !important;
+  width: 100% !important;
+  touch-action: none !important;
+}
+
 .overlay-completed.active,
 .overlay-closed.active {
   transform: translateY(0);
@@ -607,18 +643,13 @@ html::-webkit-scrollbar-thumb:hover {
     width: 100vw !important;
     max-width: 100vw !important;
     height: auto;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap;
-    justify-content: space-around;
-    align-items: center;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
     position: static !important;
     border-bottom: 1px solid black;
     padding: 0;
-    font-size: 1rem;
     writing-mode: horizontal-tb;
     background-color: olive;
-    white-space: normal;
     overflow-x: hidden;
     box-sizing: border-box;
   }
@@ -630,14 +661,12 @@ html::-webkit-scrollbar-thumb:hover {
     align-items: center;
     justify-content: center;
     margin: 0;
-    padding: 0.5em 0.3em;
-    flex: 1 1 0;
+    padding: 0.55em 0.3em;
     min-width: 0;
     box-sizing: border-box;
     border-right: 1px solid black;
-    border-bottom: none;
+    border-bottom: 1px solid black;
     height: auto;
-    white-space: nowrap;
     text-align: center;
   }
   .sidebar hr,
@@ -647,12 +676,14 @@ html::-webkit-scrollbar-thumb:hover {
   .sidebar p,
   .sidebar a p {
     display: block;
-    font-size: 1rem;
+    font-size: 0.72rem;
+    line-height: 1.4;
     margin: 0;
     background: none !important;
     color: black !important;
-    padding: 0.3rem 0.5rem;
-    white-space: nowrap;
+    padding: 0.2rem 0.3rem;
+    white-space: normal;
+    word-break: keep-all;
     text-align: center;
     width: 100%;
   }
@@ -683,7 +714,23 @@ html::-webkit-scrollbar-thumb:hover {
   #faq.mobile-active,
   #contact-method.mobile-active,
   #edit-account-page.mobile-active,
-  #edit-brand-page.mobile-active {
+  #edit-brand-page.mobile-active,
+  #consignment-form.mobile-active {
+    display: block !important;
+  }
+  /* 手機版：寄售表單 iframe 填滿可視高度 */
+  #consignment-form.admin.mobile-active {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  #consignment-form.admin.mobile-active iframe {
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 65dvh !important;
+    border: none !important;
     display: block !important;
   }
   /* 手機版：mid section 內的表格保持完整寬度 */
@@ -822,9 +869,8 @@ html::-webkit-scrollbar-thumb:hover {
     overflow: visible !important;
     padding-bottom: 2em;
   }
-  /* Open Call / FAQ：覆寫手機版 .scroll-inner，讓 iframe／PDF 仍有足夠視窗高度 */
-  #open-call-form.admin.mobile-active > .scroll-inner.opencall-dashboard-host,
-  #faq.admin.mobile-active > .scroll-inner {
+  /* Open Call：覆寫手機版 .scroll-inner，讓 iframe 仍有足夠視窗高度 */
+  #open-call-form.admin.mobile-active > .scroll-inner.opencall-dashboard-host {
     height: 100dvh !important;
     max-height: 100dvh !important;
     min-height: 0 !important;
@@ -833,10 +879,28 @@ html::-webkit-scrollbar-thumb:hover {
     flex-direction: column !important;
     padding-bottom: 0 !important;
   }
-  #open-call-form.admin.mobile-active .opencall-dashboard-iframe,
-  #faq.admin.mobile-active .faq-pdf-embed {
+  #open-call-form.admin.mobile-active .opencall-dashboard-iframe {
     flex: 1 1 auto !important;
     min-height: 65dvh !important;
+    width: 100% !important;
+  }
+  /* FAQ：這裡本來也是 overflow:hidden !important，選擇器比前面 #faq.mobile-active
+     .scroll-inner 的 overflow:auto !important 更精確（多兩個 class），會直接蓋掉
+     那個修正，導致 PDF 內容一直滑不動——這才是真正一直修不好的原因，不是 PDF.js
+     能不能解決的問題。這裡改成跟前面一致的 overflow:auto。 */
+  #faq.admin.mobile-active > .scroll-inner {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding-bottom: 0 !important;
+  }
+  #faq.admin.mobile-active .faq-pdf-viewer {
+    flex: 1 1 auto !important;
     width: 100% !important;
   }
   table.layout,

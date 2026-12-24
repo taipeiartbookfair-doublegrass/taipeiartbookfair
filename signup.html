@@ -36,9 +36,19 @@
       gtag("js", new Date());
       gtag("config", "G-EPSXJPDH6L");
     </script>
+    <link rel="stylesheet" href="css/auth.css?v=20261224a" />
   </head>
 
   <body>
+    <!-- 跟主頁一樣的頂部導覽（樣式在 css/auth.css） -->
+    <header class="auth-header">
+      <ul class="auth-nav">
+        <li><a href="https://www.taipeiartbookfair.com">HOME</a></li>
+        <li><a href="https://shop.taipeiartbookfair.com/" target="_blank">STORE</a></li>
+        <li><a href="about">ABOUT</a></li>
+      </ul>
+    </header>
+
     <img
       draggable="false"
       class="bgimg"
@@ -508,7 +518,7 @@
         </form>
 
         <div class="sub-actions">
-          <a href="login.html" class="fp">
+          <a href="login" class="fp">
             已有帳號？回到登入 Already have an account? Back to Login
           </a>
         </div>
@@ -517,7 +527,7 @@
       <div id="signup-status"></div>
     </div>
 
-    <a href="index.html">
+    <a href="./">
       <div class="back">回主頁 Back</div>
     </a>
 
@@ -1072,7 +1082,7 @@
                   "註冊成功，請登入 Register successful. Please login.",
               );
               setTimeout(() => {
-                window.location.href = "login.html";
+                window.location.href = "login";
               }, 1500);
             } else {
               const msg =

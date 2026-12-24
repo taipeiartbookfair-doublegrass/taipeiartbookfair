@@ -48,6 +48,9 @@
   background: darkgrey;
   border: 2px solid var(--border-light);
   margin-bottom: var(--spacing-md);
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .zine-filter-group {
@@ -72,8 +75,12 @@
   font-family: "Inclusive Sans", sans-serif;
   color: var(--text-primary);
   min-width: 140px;
+  max-width: 200px;
+  width: 100%;
   cursor: pointer;
   transition: all 0.2s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .zine-filter-select:focus {
@@ -443,6 +450,10 @@
   color: var(--text-secondary);
 }
 
+.zine-dropup-store-badge.has-store a:hover {
+  text-decoration: underline;
+}
+
 .zine-dropup-title {
   font-size: var(--font-lg);
   font-weight: bold;
@@ -520,15 +531,44 @@
 }
 
 @media (max-width: 768px) {
+  .zine-dropup-panel {
+    height: 80vh;
+    max-height: 80vh;
+  }
+
   .zine-dropup-body {
     grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .zine-dropup-gallery {
-    min-height: 220px;
+    min-height: 200px;
+    max-height: 40vh;
   }
 
   .zine-dropup-images img {
-    min-height: 220px;
+    min-height: 200px;
+    max-height: 40vh;
+  }
+
+  .zine-dropup-nav {
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+  }
+
+  .zine-dropup-nav-btn {
+    padding: var(--spacing-sm) var(--spacing-sm);
+    font-size: 0.8rem;
+    min-height: 44px;
+  }
+
+  .zine-dropup-gallery-prev,
+  .zine-dropup-gallery-next {
+    width: 36px;
+    height: 36px;
+    font-size: 1.2rem;
   }
 }

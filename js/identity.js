@@ -60,74 +60,46 @@ const subSelect = document.getElementById("sub-category");
 const leftthing = document.getElementById("workcat");
 const rightthing = document.getElementById("workcat2");
 
-// 攤位類型 radio buttons
-const boothTypeRadios = document.querySelectorAll(
-  'input[name="entry.133172086"]'
-);
-boothTypeRadios.forEach((radio) => {
-  radio.addEventListener("change", function () {
-    const boothType = this.value;
-    let categoryKey = "";
+// 攤位類型改變時，依「攤種設定」的 subcategory 欄（book / nonbook / food / 空白）決定子類別
+// 攤種選項是 main.js 從試算表畫出來的，所以用事件代理監聽
+function hideSubCategory() {
+  subSelect.innerHTML = "";
+  leftthing.style.display = "none";
+  rightthing.style.display = "none";
+}
 
-    if (boothType === "書攤" || boothType === "Regular Book Booth") {
-      categoryKey = "book";
-    } else if (boothType === "創作商品" || boothType === "Regular Non-Book Booth") {
-      categoryKey = "nonbook";
-    } else if (boothType === "食物酒水") {
-      categoryKey = "food";
-    } else if (boothType === "裝置類" || boothType === "策展攤" || boothType === "Installation Booth" || boothType === "Curation Booth") {
-      // 裝置類和策展攤，隱藏 sub-category
-      subSelect.innerHTML = "";
-      leftthing.style.display = "none";
-      rightthing.style.display = "none";
-      return;
-    } else {
-      // 其他情況，隱藏 sub-category
-      subSelect.innerHTML = "";
-      leftthing.style.display = "none";
-      rightthing.style.display = "none";
-      return;
-    }
+function updateSubCategory() {
+  const booth = window.BoothForm ? window.BoothForm.selectedBooth() : null;
+  const categoryKey = booth ? String(booth.subcategory || "").trim().toLowerCase() : "";
 
-    // 有需要選子類別的話，顯示出來
-    leftthing.style.display = "block";
-    rightthing.style.display = "block";
+  if (!categoryKey || !subCategoryOptions[categoryKey]) {
+    hideSubCategory();
+    return;
+  }
 
-    // 重新塞子類別
-    subSelect.innerHTML =
-      '<option value="" disabled selected hidden>Please select work category</option>';
-    subCategoryOptions[categoryKey].forEach((opt) => {
-      const option = document.createElement("option");
-      option.value = opt.value;
-      option.textContent = opt.text;
-      subSelect.appendChild(option);
-    });
+  // 有需要選子類別的話，顯示出來
+  leftthing.style.display = "block";
+  rightthing.style.display = "block";
 
-    subSelect.disabled = false;
-    subSelect.style.color = "grey"; // 重設字色
+  // 重新塞子類別
+  subSelect.innerHTML =
+    '<option value="" disabled selected hidden>Please select work category</option>';
+  subCategoryOptions[categoryKey].forEach((opt) => {
+    const option = document.createElement("option");
+    option.value = opt.value;
+    option.textContent = opt.text;
+    subSelect.appendChild(option);
   });
+
+  subSelect.disabled = false;
+  subSelect.style.color = "grey"; // 重設字色
+}
+
+document.addEventListener("change", function (e) {
+  if (e.target && e.target.name === "entry.133172086") updateSubCategory();
 });
 
 // 當子類別選到時，更新選項顏色
 subSelect.addEventListener("change", function () {
   this.style.color = this.value ? "black" : "grey";
-});
-
-// 頁面載入時，檢查是否已有選中的攤種，並觸發一次對應的邏輯
-window.addEventListener("DOMContentLoaded", function () {
-  const selectedRadio = Array.from(boothTypeRadios).find((r) => r.checked);
-  const selectedSubCategory = subSelect.value;
-
-  if (selectedRadio) {
-    // 先觸發攤種選項，讓 sub-category 被建立出來
-    selectedRadio.dispatchEvent(new Event("change"));
-
-    // 稍微延遲，等下拉選單建立完後再設定原本的值
-    setTimeout(() => {
-      if (selectedSubCategory) {
-        subSelect.value = selectedSubCategory;
-        subSelect.style.color = "black";
-      }
-    }, 0);
-  }
 });

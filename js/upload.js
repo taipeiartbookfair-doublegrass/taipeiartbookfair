@@ -90,16 +90,17 @@ form.addEventListener("submit", async function (e) {
   let fileInput;
   let needsUpload = false;
 
-  if (selectedBoothType) {
-    const boothValue = selectedBoothType.value;
-    if (boothValue === "裝置類") {
+  // 依「攤種設定」決定要上傳哪個檔案：q_curation → 策展企劃、q_proposal → 企劃書、q_portfolio → 作品集
+  const booth = window.BoothForm ? window.BoothForm.selectedBooth() : null;
+  if (selectedBoothType && booth) {
+    if (BoothConfig.isOn(booth.q_curation)) {
+      fileInput = document.getElementById("fileInput3");
+      needsUpload = true;
+    } else if (BoothConfig.isOn(booth.q_proposal)) {
       fileInput = document.getElementById("fileInput2");
       needsUpload = true;
-    } else if (["創作商品", "書攤"].includes(boothValue)) {
+    } else if (BoothConfig.isOn(booth.q_portfolio)) {
       fileInput = document.getElementById("fileInput");
-      needsUpload = true;
-    } else if (boothValue === "策展攤") {
-      fileInput = document.getElementById("fileInput3");
       needsUpload = true;
     }
   }

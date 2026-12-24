@@ -1,0 +1,368 @@
+/**
+ * 登入 / 註冊 / 忘記密碼 共用樣式
+ * 調性跟主頁（css/mainpage.css）一致：黑底、淺灰面板、黑框線、
+ * 黃色橢圓導覽按鈕、藍色立體主按鈕、Inclusive Sans 字體。
+ * 這支要放在各頁原本的樣式之後，才能蓋過舊樣式。
+ */
+
+:root {
+  --auth-ink: black;
+  --auth-panel: lightgrey; /* 主頁主色 */
+  --auth-panel-dark: darkgray; /* 主頁海報區 */
+  --auth-field: #fff;
+  --auth-yellow: yellow; /* 主頁導覽按鈕 */
+  --auth-blue: blue; /* 主頁購票按鈕 */
+  --auth-sky: #87ceeb; /* 主頁 hover 光暈 */
+  --auth-header-h: 7.5rem;
+}
+
+html,
+body {
+  height: auto;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #000 !important;
+  color: var(--auth-ink);
+  font-family: "Inclusive Sans", "Poppins", sans-serif;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* 原本的彩色背景照片不顯示 */
+.bgimg {
+  display: none !important;
+}
+
+/* ── 頂部：跟主頁一樣的 logo 花紋 + 黃色橢圓導覽 ── */
+.auth-header {
+  background-color: var(--auth-panel);
+  background-image: url("../image/logo.svg");
+  background-repeat: repeat;
+  background-size: 345px 180px;
+  border-bottom: 2px solid var(--auth-ink);
+  padding: 15px 10px 8px;
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.auth-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 800px;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auth-nav a {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--auth-ink);
+  font-weight: 600;
+  font-size: clamp(2rem, 5.5vw, 4rem);
+  line-height: 1.15;
+  padding: 0 0.25em;
+  background-color: var(--auth-yellow);
+  text-transform: uppercase;
+  font-family: "Inclusive Sans", sans-serif;
+  border: 1px solid var(--auth-ink);
+  border-radius: 50%;
+  box-shadow: 0 2px 2px var(--auth-ink);
+  transition:
+    opacity 0.2s,
+    box-shadow 0.2s;
+}
+.auth-nav a:hover {
+  opacity: 0.7;
+  border-color: var(--auth-sky);
+  box-shadow: 0 0 10px var(--auth-sky);
+}
+
+/* ── 主要區域：大框框幾乎填滿頁面 ── */
+.login-wrapper {
+  flex: 1 0 auto;
+  height: auto !important;
+  min-height: calc(100vh - var(--auth-header-h));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start !important;
+  padding: 2.5vh 3vw 4.5rem !important;
+  box-sizing: border-box;
+  /* 錫箔紙：灰白黑交錯的金屬光澤，上面兩層是皺摺的反光面 */
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(255, 255, 255, 1) 7%,
+    rgba(222, 222, 222, 1) 18%,
+    rgba(255, 255, 255, 1) 21%,
+    rgba(255, 255, 255, 1) 46%,
+    rgba(227, 227, 227, 1) 53%,
+    rgba(237, 235, 235, 1) 79%,
+    rgba(255, 255, 255, 1) 82%,
+    rgba(174, 174, 174, 1) 97%,
+    rgba(0, 0, 0, 1) 100%
+  );
+  background-attachment: fixed;
+}
+
+/* 標題：主頁「UPCOMING EVENTS」那種黑底白字標題列 */
+.login-wrapper > h2 {
+  width: 100%;
+  max-width: 1200px;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 0.55em 1em !important;
+  background: var(--auth-ink) !important;
+  color: #fff !important;
+  border: 1.5px solid var(--auth-ink) !important;
+  border-bottom: none !important;
+  font-family: "Inclusive Sans", sans-serif;
+  font-weight: 400 !important;
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem) !important;
+  letter-spacing: 0.06em;
+  text-align: center !important;
+  text-transform: uppercase;
+}
+
+/* 表單框：主頁淺灰面板 + 黑框線 */
+.login-form {
+  width: 100%;
+  max-width: 1200px !important;
+  flex: 1 0 auto;
+  min-height: calc(100vh - var(--auth-header-h) - 12rem);
+  box-sizing: border-box;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.2rem, 6vw, 6rem) !important;
+  background: var(--auth-panel) !important;
+  border: 1.5px solid var(--auth-ink) !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+/* 註冊頁的 form 包在 .login-form 裡 */
+.login-form > form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.input-box {
+  margin-bottom: 1.1rem !important;
+  padding: 0.7rem 0.9rem !important;
+  border: 1px solid var(--auth-ink) !important;
+  background: var(--auth-panel-dark);
+}
+.input-box label {
+  font-size: 1rem !important;
+  font-weight: 600;
+  color: var(--auth-ink) !important;
+  margin-bottom: 0.4rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.input-box input,
+.input-box select {
+  padding: 0.75rem 0.9rem !important;
+  font-size: 1.15rem !important;
+  font-family: inherit;
+  border: 1px solid var(--auth-ink) !important;
+  background: var(--auth-field);
+  color: var(--auth-ink);
+  border-radius: 0;
+}
+.input-box input:focus,
+.input-box select:focus {
+  background-color: var(--auth-yellow) !important;
+  outline: none;
+  box-shadow: 0 0 10px var(--auth-sky);
+}
+.input-box input:disabled,
+.input-box select:disabled {
+  background-color: #e8e8e8 !important;
+  color: #555;
+}
+
+/* 主按鈕：主頁「購票參觀」藍色立體按鈕 */
+button {
+  padding: 0.85rem 1rem !important;
+  font-family: "Inclusive Sans", sans-serif;
+  font-size: 1.2rem !important;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff !important;
+  background-color: var(--auth-blue) !important;
+  border: 1px solid var(--auth-ink) !important;
+  border-radius: 3px;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    inset 0 3px 12px rgba(240, 232, 232, 0.5),
+    inset 0 -3px 12px rgba(0, 0, 0, 0.3),
+    inset 0 0 20px rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s ease;
+}
+button:hover:not(:disabled) {
+  transform: scale(1.02);
+  color: #fff !important;
+  background-color: var(--auth-blue) !important;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* 次要按鈕（重新寄送驗證碼等） */
+button.btn-secondary {
+  background-color: var(--auth-field) !important;
+  color: var(--auth-ink) !important;
+  box-shadow: 0 2px 2px var(--auth-ink);
+}
+button.btn-secondary:hover:not(:disabled) {
+  background-color: var(--auth-yellow) !important;
+  color: var(--auth-ink) !important;
+}
+.submit-box {
+  margin-top: 1rem !important;
+}
+
+/* 連結（忘記密碼、回到登入⋯） */
+.fp,
+.login-form a {
+  color: var(--auth-ink) !important;
+  font-size: 1rem !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fp:hover,
+.login-form a:hover {
+  background: var(--auth-yellow);
+}
+.sub-actions {
+  padding-right: 0 !important;
+}
+
+/* 登入頁「前往註冊」：白底黑框的次要按鈕，跟主按鈕做出主次 */
+.signup-box {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 2px dotted var(--auth-ink);
+}
+.signup-hint {
+  font-size: 1rem;
+  text-align: center;
+}
+.login-form a.auth-btn-secondary {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 0.85rem 1rem;
+  font-family: "Inclusive Sans", sans-serif;
+  font-size: 1.2rem !important;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--auth-ink) !important;
+  background: var(--auth-field);
+  border: 1px solid var(--auth-ink);
+  border-radius: 3px;
+  box-shadow: 0 2px 2px var(--auth-ink);
+  transition: transform 0.2s ease;
+}
+.login-form a.auth-btn-secondary:hover {
+  background: var(--auth-yellow);
+  transform: scale(1.02);
+}
+
+/* 註冊頁的小字說明 */
+.password-rules,
+.verification-hint,
+.small-note {
+  font-size: 0.9rem !important;
+  color: #333 !important;
+  line-height: 1.5;
+}
+.verification-actions button,
+.verification-resend-row button {
+  font-size: 0.95rem !important;
+}
+.phone-row .input-box:first-child {
+  flex: 0 0 9rem !important;
+}
+
+/* 狀態訊息、讀取中 */
+#signup-status,
+#forgot-status,
+#reset-status {
+  max-width: 1200px !important;
+  border: 1.5px solid var(--auth-ink) !important;
+  background: var(--auth-yellow) !important;
+  font-size: 1rem !important;
+}
+#login-loading {
+  max-width: 1200px !important;
+  color: #fff !important;
+  font-size: 1.4rem !important;
+  text-shadow:
+    2px 1px 0 blue,
+    -0.5px -0.5px 0 blueviolet;
+}
+
+/* 回主頁：主頁黃色橢圓按鈕的小版本 */
+.back {
+  font-family: "Inclusive Sans", sans-serif !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  color: var(--auth-ink) !important;
+  background: var(--auth-yellow) !important;
+  border: 1px solid var(--auth-ink);
+  border-radius: 50%;
+  box-shadow: 0 2px 2px var(--auth-ink);
+  padding: 0.3em 1em !important;
+  bottom: 12px !important;
+  left: 12px !important;
+}
+
+::selection {
+  color: var(--auth-ink);
+  background-color: var(--auth-yellow);
+}
+
+@media (max-width: 600px) {
+  :root {
+    --auth-header-h: 5rem;
+  }
+  .auth-nav {
+    gap: 8px;
+  }
+  .login-wrapper {
+    padding: 1rem 0.6rem 4rem !important;
+  }
+  .login-form {
+    min-height: 0;
+    font-size: 1rem;
+  }
+  .phone-row,
+  .name-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* 忘記密碼頁：框框不要撐滿畫面，讓下方欄位一眼看得到 */
+#step-1.login-form {
+  flex: 0 0 auto;
+  min-height: 0;
+  justify-content: flex-start;
+}

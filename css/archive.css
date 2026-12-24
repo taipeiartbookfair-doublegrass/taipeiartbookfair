@@ -1,0 +1,289 @@
+/* ARCHIVE 頁面樣式：沿用 ticketvisit.css 的 CSS variables / nav / back-to-top */
+
+.archive-hero-section {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-lg) var(--spacing-sm);
+  background: var(--bg-primary);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.archive-hero-title {
+  font-size: var(--font-section, 6.5rem);
+  font-weight: bold;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 0.95;
+  margin-bottom: var(--spacing-xs);
+}
+
+.archive-hero-subtitle {
+  font-size: var(--font-md);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.archive-section {
+  padding: var(--spacing-md);
+  background: lightgrey;
+  min-height: 60vh;
+}
+
+.archive-container {
+  margin: 0 auto;
+}
+
+.archive-loading,
+.archive-empty {
+  padding: var(--spacing-xl);
+  text-align: center;
+  font-size: var(--font-lg);
+  color: var(--text-secondary);
+}
+
+/* ===== 年份折疊清單 ===== */
+.archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.archive-year-item {
+  background: var(--bg-primary);
+  border: 2px solid var(--border-light);
+}
+
+.archive-year-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  color: var(--text-primary);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.archive-year-header:hover {
+  background-color: rgb(50, 50, 50);
+  color: ghostwhite;
+}
+
+.archive-year-label {
+  flex: 1;
+  font-size: var(--font-lg);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.archive-year-toggle {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--border-light);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-lg);
+  font-weight: bold;
+  transition:
+    transform 0.3s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.archive-year-item.open .archive-year-toggle {
+  transform: rotate(45deg);
+  background: var(--color-one, yellowgreen);
+  border-color: var(--color-one, yellowgreen);
+}
+
+.archive-year-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.archive-year-panel-inner {
+  padding: 0 var(--spacing-lg) var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+  padding-top: var(--spacing-md);
+}
+
+/* 照片滑動輪播：不顯示張數，純圖片一張一張切換 */
+.archive-year-slider {
+  position: relative;
+  width: 100%;
+}
+
+.archive-year-slider-img {
+  width: 100%;
+  max-height: 480px;
+  object-fit: cover;
+  display: block;
+  border: 2px solid var(--border-light);
+}
+
+.archive-year-slider-prev,
+.archive-year-slider-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border-light);
+  background: white;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: var(--font-lg);
+}
+
+.archive-year-slider-prev {
+  left: 10px;
+}
+
+.archive-year-slider-next {
+  right: 10px;
+}
+
+.archive-year-subtitle {
+  font-size: var(--font-lg);
+  font-weight: bold;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.archive-year-desc {
+  font-size: var(--font-md);
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: normal;
+}
+
+/* 主題文字（左）+ 時間地點（右）：桌機併排，手機版 media query 改回上下堆疊 */
+.archive-year-theme-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-lg);
+}
+
+.archive-year-theme-col {
+  flex: 1 1 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.archive-year-details-col {
+  flex: 1 1 50%;
+  min-width: 0;
+}
+
+/* 相簿（左）+ 攤位地圖（右）：桌機併排，手機版 media query 改回上下堆疊 */
+.archive-year-media-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+}
+
+.archive-year-media-row > .archive-year-slider,
+.archive-year-media-row > .archive-year-map-image {
+  flex: 1 1 50%;
+  min-width: 0;
+  margin-top: 0;
+}
+
+/* 活動節目 Programs 沿用 ticketvisit.css 的 .timeline-* 時間軸樣式，不用另外寫 CSS */
+
+/* 攤位地圖：純大圖，放在攤商名單上面（跟 ticketvisit 的浮動地圖元件不同，
+   那個是 position:absolute 可拖拉/縮放的懸浮視窗，這裡只要單純的靜態大圖） */
+.archive-year-map-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px solid var(--border-light);
+  margin-top: var(--spacing-sm);
+}
+
+/* 攤商名單 */
+.archive-year-exhibitors-label {
+  font-size: var(--font-sm);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-top: var(--spacing-xs);
+}
+
+/* 攤商卡片沿用 ticketvisit.css 的 .exhibitors-grid-main / .exhibitor-card-main，
+   這裡改成依可用寬度自動排欄（而不是照抄原本固定 5 欄），確保 archive 面板較窄時
+   每張卡至少有 180px 可以放品牌名稱，不會被切字 */
+.archive-year-exhibitors-grid.exhibitors-grid-main {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* 品牌名稱允許換行，避免長名稱被 .exhibitor-card-main 的 overflow:hidden 切掉 */
+.archive-year-exhibitors-grid .exhibitor-brand-display {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Credit：放在面板最後面，內容支援粗體/斜體/刪除線/顏色/小字/自動連結/原生 HTML
+   （見 js/archive.js 的 formatCreditText），所以文字顏色、連結顏色等都交給
+   內文自己的公式控制，這裡只固定版面本身的樣式 */
+.archive-year-credit-section {
+  margin-top: var(--spacing-sm);
+  padding-top: var(--spacing-md);
+  border-top: 2px solid var(--border-light);
+}
+
+.archive-year-credit-title {
+  font-size: var(--font-lg);
+  font-weight: bold;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-sm);
+}
+
+.archive-year-credit-body {
+  font-size: var(--font-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.archive-year-credit-body a {
+  color: var(--color-seven, rgb(52, 77, 203));
+}
+
+@media (max-width: 680px) {
+  .archive-year-label {
+    font-size: var(--font-md);
+  }
+
+  /* 手機版維持上下堆疊：主題文字/時間地點、相簿/地圖都改回單欄 */
+  .archive-year-theme-row,
+  .archive-year-media-row {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .archive-year-media-row > .archive-year-map-image {
+    margin-top: var(--spacing-sm);
+  }
+}

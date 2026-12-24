@@ -343,7 +343,7 @@ document.addEventListener("DOMContentLoaded", function () {
           "密碼重設成功！請使用新密碼登入 Password reset successfully! Please login with your new password"
         );
         // 重導向到登入頁面
-        window.location.href = "login.html";
+        window.location.href = "login";
       } else {
         alert(
           data.message ||

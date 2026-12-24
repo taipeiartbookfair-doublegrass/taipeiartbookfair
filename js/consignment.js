@@ -17,7 +17,9 @@ window.addEventListener("message", function (e) {
 });
 
 // ── Language toggle ────────────────────────────────────────────────────────────
+let currentConsignmentLang = "zh";
 window.setConsignmentLang = function (lang) {
+  currentConsignmentLang = lang === "en" ? "en" : "zh";
   const isZh = lang === "zh";
   document.querySelectorAll(".zh").forEach((el) => {
     el.style.display = isZh ? "" : "none";
@@ -51,6 +53,28 @@ function normalizePagesValue(value) {
 }
 
 function attachBookUnitHandlers() {}
+
+// Toggle visibility of "Other" text input for book language selects
+window.onLangSelectChange = function (idx, sel) {
+  const t = document.getElementById(`lang-other-text-${idx}`);
+  if (!t) return;
+  const otherSelected = Array.from(sel.selectedOptions).some(
+    (o) => o.value === "Other 其他",
+  );
+  t.style.display = otherSelected ? "block" : "none";
+};
+
+// 桌機版用真的 checkbox（點一個不會取消另一個）；<select multiple> 只留給手機版
+// 用，因為手機瀏覽器會換成自己的原生多選介面。這裡點 checkbox 時同步把對應的
+// <option>.selected 設好，讓送出表單時讀 langSelect.selectedOptions 的邏輯完全
+// 不用改，兩種介面共用同一份資料來源。
+window.onLangCheckboxChange = function (idx, checkbox) {
+  const sel = document.getElementById(`lang-select-${idx}`);
+  if (!sel) return;
+  const opt = Array.from(sel.options).find((o) => o.value === checkbox.value);
+  if (opt) opt.selected = checkbox.checked;
+  onLangSelectChange(idx, sel);
+};
 
 // ── Book entry template ────────────────────────────────────────────────────────
 let bookCount = 0;
@@ -96,26 +120,29 @@ window.addConsignmentBook = function () {
   const catOptions = CATEGORIES.map(
     (c) => `<option value="${c}">${c}</option>`,
   ).join("");
+  const langOptions = LANGUAGES.map(
+    (l) => `<option value="${l}">${l}</option>`,
+  ).join("");
+  const langCheckboxItems = LANGUAGES.map(
+    (l) =>
+      `<label class="cs-check-label"><input type="checkbox" value="${l}" onchange="onLangCheckboxChange(${idx}, this)">${l}</label>`,
+  ).join("");
   const langCheckboxes =
-    LANGUAGES.filter((l) => l !== "Other 其他")
-      .map(
-        (l) =>
-          `<label class="cs-check-label"><input type="checkbox" name="lang_opt_${idx}" value="${l}"> ${l}</label>`,
-      )
-      .join("") +
-    `<label class="cs-check-label"><input type="checkbox" name="lang_other_${idx}" value="Other 其他" onchange="var t=document.getElementById('lang-other-text-${idx}');t.style.display=this.checked?'block':'none';"> Other 其他</label>` +
-    `<input type="text" id="lang-other-text-${idx}" name="lang_other_text_${idx}" placeholder="請填入 please specify" style="display:none;margin-top:4px;width:100%;box-sizing:border-box;">`;
+    `<div class="cs-lang-checkbox-wrap">${langCheckboxItems}</div>` +
+    `<div class="cs-lang-select-wrap"><select id="lang-select-${idx}" name="lang_${idx}[]" multiple onchange="onLangSelectChange(${idx}, this)" style="min-width:160px;padding:6px;border-radius:6px;border:1px solid #ccc;background:#fff;">${langOptions}</select></div>` +
+    `<input type="text" id="lang-other-text-${idx}" name="lang_other_text_${idx}" placeholder="請填入 please specify" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;">`;
 
   const div = document.createElement("div");
   div.className = "consignment-book-entry cs-book-card";
   div.id = `book-entry-${idx}`;
+  div.dataset.type = "book";
 
   div.innerHTML = `
     <div class="cs-book-card-header">
       <span class="cs-pill light" style="margin-bottom:0;">
-        <span class="zh">書籍 #${idx}</span><span class="en" style="display:none;">Book #${idx}</span>
+        <span class="zh">書籍 #<span class="cs-entry-no"></span></span><span class="en" style="display:none;">Book #<span class="cs-entry-no"></span></span>
       </span>
-      ${idx > 1 ? `<button type="button" class="cs-remove-btn" onclick="removeConsignmentBook(${idx})" title="Remove">✕</button>` : ""}
+      <button type="button" class="cs-remove-btn" onclick="removeConsignmentBook(${idx})" title="Remove">✕</button>
     </div>
 
     <div class="cs-field-row">
@@ -257,17 +284,182 @@ window.addConsignmentBook = function () {
 
   container.appendChild(div);
   attachBookUnitHandlers(div, idx);
+  renumberConsignmentEntries();
 
-  // Re-apply current language to the newly added entry
-  const btnZh = document.getElementById("consignment-lang-zh");
-  if (btnZh && !btnZh.classList.contains("active")) {
-    setConsignmentLang("en");
-  }
+  // 新卡片套用目前的語言（不然切成英文後新增的卡片還是中文）
+  setConsignmentLang(currentConsignmentLang);
 };
 
 window.removeConsignmentBook = function (idx) {
   const el = document.getElementById(`book-entry-${idx}`);
   if (el) el.remove();
+  renumberConsignmentEntries();
+};
+
+// 書籍、商品各自編號：書籍 #1、#2⋯，商品 #1、#2⋯
+function renumberConsignmentEntries() {
+  const counters = { book: 0, goods: 0 };
+  document.querySelectorAll(".consignment-book-entry").forEach((entry) => {
+    const type = entry.dataset.type === "goods" ? "goods" : "book";
+    counters[type]++;
+    entry.dataset.no = counters[type];
+    entry.querySelectorAll(".cs-entry-no").forEach((el) => {
+      el.textContent = counters[type];
+    });
+  });
+}
+
+// 錯誤訊息用的名稱，例如「書籍 #2 / Book #2」「商品 #1 / Item #1」
+function entryLabel(entry) {
+  const no = entry.dataset.no || "";
+  return entry.dataset.type === "goods"
+    ? { zh: `商品 #${no}`, en: `Item #${no}` }
+    : { zh: `書籍 #${no}`, en: `Book #${no}` };
+}
+
+// ── Goods (non-book) entry template ───────────────────────────────────────────
+// 商品寄售：跟書籍寫入同一張表，沒有的欄位（出版單位、頁數、出版年、語言、ISBN）留空
+window.addConsignmentGoods = function () {
+  bookCount++;
+  const idx = bookCount;
+  const container = document.getElementById("consignment-book-list");
+
+  const GOODS_CATEGORIES = [
+    "poster",
+    "postcard",
+    "sticker",
+    "clothing&bag",
+    "other goods",
+    "CD&DVD",
+    "artwork（plane）",
+    "artwork（solid）",
+  ];
+  const catOptions = GOODS_CATEGORIES.map(
+    (c) => `<option value="${c}">${c}</option>`,
+  ).join("");
+
+  const div = document.createElement("div");
+  div.className = "consignment-book-entry cs-book-card";
+  div.id = `book-entry-${idx}`;
+  div.dataset.type = "goods";
+
+  div.innerHTML = `
+    <div class="cs-book-card-header">
+      <span class="cs-pill light" style="margin-bottom:0;">
+        <span class="zh">商品 #<span class="cs-entry-no"></span></span><span class="en" style="display:none;">Item #<span class="cs-entry-no"></span></span>
+      </span>
+      <button type="button" class="cs-remove-btn" onclick="removeConsignmentBook(${idx})" title="Remove">✕</button>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field full">
+        <label class="cs-label zh">寄售單位名稱 <span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">Brand Name <span class="cs-req">*</span></label>
+        <input type="text" name="brand_${idx}" required placeholder="必填 required">
+      </div>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field">
+        <label class="cs-label zh">商品名（英）<span class="cs-req">* 擇一必填</span></label>
+        <label class="cs-label en" style="display:none;">Item Title (EN) <span class="cs-req">* At least one</span></label>
+        <input type="text" name="title_en_${idx}">
+      </div>
+      <div class="cs-field">
+        <label class="cs-label zh">商品名（中）<span class="cs-req">* 擇一必填</span></label>
+        <label class="cs-label en" style="display:none;">Item Title (ZH) <span class="cs-req">* At least one</span></label>
+        <input type="text" name="title_zh_${idx}">
+      </div>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field">
+        <label class="cs-label zh">含稅定價（NTD）<span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">Price (NT$) <span class="cs-req">*</span></label>
+        <input type="number" name="price_${idx}" required min="0" placeholder="必填 required">
+      </div>
+      <div class="cs-field">
+        <label class="cs-label zh">數量 <span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">Quantity <span class="cs-req">*</span></label>
+        <input type="number" name="qty_${idx}" required min="1" placeholder="必填 required">
+        <div class="cs-field-hint">
+          <span class="zh">不需提供樣品。</span>
+          <span class="en" style="display:none;">No sample required.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field full">
+        <label class="cs-label zh">創作者 <span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">Creator <span class="cs-req">*</span></label>
+        <input type="text" name="creator_${idx}" required>
+      </div>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field">
+        <label class="cs-label zh">分類 <span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">Category <span class="cs-req">*</span></label>
+        <select name="category_${idx}" required>
+          <option value="">－</option>
+          ${catOptions}
+        </select>
+      </div>
+      <div class="cs-field">
+        <label class="cs-label zh">來自地區 <span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">From <span class="cs-req">*</span></label>
+        <select name="region_${idx}" required>
+          <option value="">－</option>
+          <option value="Taiwan">Taiwan</option>
+          <option value="Overseas">Overseas</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field full">
+        <label class="cs-label zh">尺寸（cm）<span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">Size (cm) <span class="cs-req">*</span></label>
+        <div style="display:flex;align-items:center;gap:0.4em;">
+          <input type="text" name="size_${idx}" required placeholder="長 × 寬 × (厚)" data-zh="長 × 寬 × (厚)" data-en="L × W × (H)" style="flex:1;min-width:0;">
+          <span style="font-size:0.8rem;color:#888;white-space:nowrap;">cm</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field full">
+        <label class="cs-label zh">商品介紹（中文）<span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">Intro (Chinese) <span class="cs-req">*</span></label>
+        <textarea name="intro_zh_${idx}" rows="3" required></textarea>
+      </div>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field full">
+        <label class="cs-label zh">商品介紹（英文）</label>
+        <label class="cs-label en" style="display:none;">Intro (English)</label>
+        <textarea name="intro_en_${idx}" rows="3" placeholder="選填 optional"></textarea>
+      </div>
+    </div>
+
+    <div class="cs-field-row">
+      <div class="cs-field full">
+        <label class="cs-label zh">Google Drive 照片連結 <span class="cs-req">*</span></label>
+        <label class="cs-label en" style="display:none;">Google Drive Photo Folder Link <span class="cs-req">*</span></label>
+        <input type="url" name="photos_${idx}" required placeholder="https://drive.google.com/drive/folders/...">
+        <div class="cs-field-hint zh">請建立一個資料夾，放入商品完整入鏡的三張以上照片（僅限圖片檔），並設定「知道連結的人可以檢視」後貼上連結。</div>
+        <div class="cs-field-hint en" style="display:none;">Please create a folder containing at least three photos of the complete product (image files only), set the sharing permission to "Anyone with the link can view," and paste the folder link here.</div>
+      </div>
+    </div>
+  `;
+
+  container.appendChild(div);
+  renumberConsignmentEntries();
+
+  // 新卡片套用目前的語言（不然切成英文後新增的卡片還是中文）
+  setConsignmentLang(currentConsignmentLang);
 };
 
 // ── Consignment consent audit trail ───────────────────────────────────────────
@@ -439,7 +631,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const entries = document.querySelectorAll(".consignment-book-entry");
     if (!entries.length) {
-      alert("請至少新增一本書籍。\nPlease add at least one book.");
+      alert("請至少新增一筆書籍或商品。\nPlease add at least one book or item.");
       return;
     }
 
@@ -452,6 +644,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     for (const entry of entries) {
       const idx = entry.id.replace("book-entry-", "");
+      const isGoods = entry.dataset.type === "goods";
+      const label = entryLabel(entry);
       const get = (name) =>
         (entry.querySelector(`[name="${name}_${idx}"]`) || {}).value || "";
 
@@ -459,7 +653,9 @@ document.addEventListener("DOMContentLoaded", function () {
       const titleZh = get("title_zh");
       if (!titleEn && !titleZh) {
         alert(
-          `書籍 #${idx}：英文書名或中文書名至少填一項。\nBook #${idx}: Please provide at least one title (EN or ZH).`,
+          isGoods
+            ? `${label.zh}：英文商品名或中文商品名至少填一項。\n${label.en}: Please provide at least one title (EN or ZH).`
+            : `${label.zh}：英文書名或中文書名至少填一項。\n${label.en}: Please provide at least one title (EN or ZH).`,
         );
         hasError = true;
         break;
@@ -468,27 +664,70 @@ document.addEventListener("DOMContentLoaded", function () {
       const photosLink = get("photos");
       if (!photosLink) {
         alert(
-          `書籍 #${idx}：請貼上 Google Drive 照片資料夾連結。\nBook #${idx}: Please provide the Google Drive photo folder link.`,
+          `${label.zh}：請貼上 Google Drive 照片資料夾連結。\n${label.en}: Please provide the Google Drive photo folder link.`,
         );
         hasError = true;
         break;
       }
 
-      const langs = Array.from(
-        entry.querySelectorAll(`[name="lang_opt_${idx}"]:checked`),
-      ).map((c) => c.value);
-      const otherCb = entry.querySelector(`[name="lang_other_${idx}"]`);
+      // 商品：沒有出版單位、頁數、出版年、語言、ISBN，這些欄位留空
+      if (isGoods) {
+        const rawSize = get("size");
+        if (
+          !/^[0-9]+(?:\.[0-9]+)?(?:\s*[xX×]\s*[0-9]+(?:\.[0-9]+)?){0,2}(?:\s*cm)?$/.test(
+            rawSize.trim(),
+          )
+        ) {
+          alert(
+            `${label.zh}：尺寸格式請輸入數值，例如 42 x 30 或 10 x 10 x 5。\n${label.en}: Please enter a valid size, e.g. 42 x 30 or 10 x 10 x 5.`,
+          );
+          hasError = true;
+          break;
+        }
+        books.push({
+          type: "goods",
+          brand: get("brand"),
+          title_en: titleEn,
+          title_zh: titleZh,
+          price: get("price"),
+          qty: get("qty"),
+          creator: get("creator"),
+          publisher: "",
+          category: get("category"),
+          region: get("region"),
+          size: normalizeSizeValue(rawSize),
+          pages: "",
+          year: "",
+          language: "",
+          isbn: "",
+          intro_zh: get("intro_zh"),
+          intro_en: get("intro_en"),
+          photos: photosLink,
+        });
+        continue;
+      }
+
+      const langSelect = entry.querySelector(`#lang-select-${idx}`);
+      let langs = [];
+      if (langSelect) {
+        langs = Array.from(langSelect.selectedOptions).map((o) => o.value);
+      }
       const otherTxt = (
-        entry.querySelector(`[name="lang_other_text_${idx}"]`) || {}
+        entry.querySelector(`#lang-other-text-${idx}`) || {}
       ).value?.trim();
-      if (otherCb && otherCb.checked) langs.push(otherTxt || "Other 其他");
+      if (langs.includes("Other 其他")) {
+        // prefer custom text when provided
+        const idxOfOther = langs.indexOf("Other 其他");
+        langs.splice(idxOfOther, 1);
+        langs.push(otherTxt || "Other 其他");
+      }
 
       const rawSize = get("size");
       const rawPages = get("pages");
       if (!rawSize.trim()) {
         alert(
-          `書籍 #${idx}：請填寫尺寸。
-Book #${idx}: Please provide the size.`,
+          `${label.zh}：請填寫尺寸。
+${label.en}: Please provide the size.`,
         );
         hasError = true;
         break;
@@ -499,22 +738,23 @@ Book #${idx}: Please provide the size.`,
         )
       ) {
         alert(
-          `書籍 #${idx}：尺寸格式請輸入數值，例如 21 x 14 x 2。
-Book #${idx}: Please enter a valid size format, e.g. 21 x 14 x 2.`,
+          `${label.zh}：尺寸格式請輸入數值，例如 21 x 14 x 2。
+${label.en}: Please enter a valid size format, e.g. 21 x 14 x 2.`,
         );
         hasError = true;
         break;
       }
       if (!/^[0-9]+(?:\s*pages?)?$/i.test(rawPages.trim())) {
         alert(
-          `書籍 #${idx}：頁數請填寫正確數字。
-Book #${idx}: Please enter pages as a number.`,
+          `${label.zh}：頁數請填寫正確數字。
+${label.en}: Please enter pages as a number.`,
         );
         hasError = true;
         break;
       }
 
       books.push({
+        type: "book",
         brand: get("brand"),
         title_en: titleEn,
         title_zh: titleZh,
