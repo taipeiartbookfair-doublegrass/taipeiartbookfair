@@ -67,7 +67,15 @@ const handleFormFileUpload = async (fileInput, form, submitButton, uploadUrl) =>
       body: bodyString,
     });
 
-    const fileUrl = await uploadRes.text();
+    const fileUrl = (await uploadRes.text()).trim();
+    // 上傳成功才會拿到 https:// 開頭的網址；其他（例如 "Upload failed: ..."）一律當失敗，不讓表單送出
+    if (!/^https:\/\//.test(fileUrl)) {
+      console.error("Upload returned:", fileUrl);
+      alert(
+        "檔案上傳失敗，請稍後再試；若持續失敗請寄信至 hooroo@double-grass.com\nFile upload failed. Please try again, or email hooroo@double-grass.com."
+      );
+      return false;
+    }
     document.getElementById("uploadedFileUrl").value = fileUrl;
     return true;
   } catch (error) {

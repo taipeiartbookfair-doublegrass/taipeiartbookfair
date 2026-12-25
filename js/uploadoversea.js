@@ -66,7 +66,15 @@ const handleFileUpload = async (fileInput, form, submitButton, uploadUrl, hidden
       body: bodyString,
     });
 
-    const fileUrl = await uploadRes.text();
+    const fileUrl = (await uploadRes.text()).trim();
+    // 上傳成功才會拿到 https:// 開頭的網址；其他（例如 "Upload failed: ..."）一律當失敗，不讓表單送出
+    if (!/^https:\/\//.test(fileUrl)) {
+      console.error("Upload returned:", fileUrl);
+      alert(
+        "File upload failed. Please try again. If it keeps failing, please email hooroo@double-grass.com."
+      );
+      return false;
+    }
     const hiddenEl = document.getElementById(fieldId);
     if (hiddenEl) hiddenEl.value = fileUrl;
     return true;

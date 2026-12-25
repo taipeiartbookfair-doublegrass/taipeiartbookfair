@@ -883,7 +883,7 @@
       </div>
     </form>
 
-    <script src="js/upload.js"></script>
+    <script src="js/upload.js?v=20261225a"></script>
     <script src="js/identity2.js"></script>
     <script src="js/booth-config.js"></script>
     <script src="js/main.js"></script>
@@ -948,7 +948,11 @@
           // 收集所有表單欄位（跳過 file input）
           var fd = new FormData(form);
           fd.forEach(function (val, key) {
-            if (key !== "file" && key !== "category") params.append(key, val);
+            if (key === "file" || key === "category") return;
+            // 作品集／策展企劃兩個隱藏欄位同名（entry.715764736），
+            // 沒用到的那格還是預設文字，不要送出，否則會蓋掉真正的檔案網址
+            if (val === "some-unique-id-or-timestamp") return;
+            params.append(key, val);
           });
 
           var controller = new AbortController();

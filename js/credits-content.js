@@ -35,7 +35,7 @@ const creditsHTML = `
         </p>
 
         <p><strong>Animal pic as lucky charm<span style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">:3</span></strong><br>
-        <img src="image/animal.jpeg" style="width: 100px; height: auto; border:1px solid plum;">
+        <img src="image/animal.jpeg" alt="Snake" style="width: 100px; height: auto; border:1px solid plum;">
       </p>
 
         <p>
