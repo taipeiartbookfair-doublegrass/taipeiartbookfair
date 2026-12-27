@@ -226,9 +226,22 @@
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
-/* 不顯示攤商編號後只剩國籍，讓它維持靠右 */
+/* 不顯示攤商編號後只剩國籍：品牌名稱（左）和國籍（右）放同一行 */
+.archive-year-exhibitors-grid .exhibitor-basic-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.archive-year-exhibitors-grid .exhibitor-brand-display {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
 .archive-year-exhibitors-grid .exhibitor-meta-info {
-  justify-content: flex-end;
+  flex: 0 0 auto;
 }
 
 /* 品牌名稱允許換行，避免長名稱被 .exhibitor-card-main 的 overflow:hidden 切掉 */
