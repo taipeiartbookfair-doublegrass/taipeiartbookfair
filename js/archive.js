@@ -84,30 +84,37 @@
     return photoCache[year];
   }
 
-  // ===== GitHub 攤位地圖資料夾（image/archive/map/{年份}.jpg，副檔名不限）=====
-  const GITHUB_MAP_PATH = "image/archive/map"; // 跟 GITHUB_PHOTO_BASE_PATH 同一層，放地圖圖檔
-  let mapFolderPromise = null; // 整個資料夾只列一次，所有年份共用同一次 API 呼叫
+  // ===== GitHub 主視覺海報資料夾（image/archive/poster/{年份}.jpg，副檔名不限）=====
+  // 試算表有 id = poster 的圖片網址就優先用試算表的，沒有才來這裡找
+  const GITHUB_POSTER_PATH = "image/archive/poster";
+  let posterFolderPromise = null; // 整個資料夾只列一次，所有年份共用同一次 API 呼叫
 
-  function loadMapFolder() {
-    if (mapFolderPromise) return mapFolderPromise;
-    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_MAP_PATH}`;
-    mapFolderPromise = fetch(url)
+  function loadPosterFolder() {
+    if (posterFolderPromise) return posterFolderPromise;
+    const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_POSTER_PATH}`;
+    posterFolderPromise = fetch(url)
       .then((r) => (r.ok ? r.json() : []))
       .then((files) => (Array.isArray(files) ? files : []))
       .catch(() => []);
-    return mapFolderPromise;
+    return posterFolderPromise;
   }
 
-  // 找檔名（去掉副檔名）等於年份的那一張，例如 image/archive/map/2026.jpg
-  function loadYearMap(year) {
-    return loadMapFolder().then((files) => {
-      const match = files.find(
-        (f) =>
-          f.type === "file" &&
-          IMAGE_EXT_RE.test(f.name) &&
-          f.name.replace(IMAGE_EXT_RE, "") === String(year),
-      );
-      return match ? match.download_url : "";
+  // 只看檔名開頭的年份，副檔名不管（jpg / png / 沒有副檔名都可以）：
+  //   2026.jpg、2026.png、2026、2026_poster.jpg、2026 主視覺.png 都算 2026 的海報
+  // 年份後面如果直接接英數字就不算，避免 2023a.jpg 被當成 2023 的海報
+  function loadYearPoster(year) {
+    const key = String(year).toLowerCase();
+    return loadPosterFolder().then((files) => {
+      const candidates = files.filter((f) => {
+        if (f.type !== "file") return false;
+        const name = f.name.toLowerCase();
+        if (!name.startsWith(key)) return false;
+        const next = name.charAt(key.length);
+        return next === "" || !/[a-z0-9]/.test(next);
+      });
+      // 有好幾張符合時，檔名最短的優先（2026.jpg 比 2026_old.jpg 優先）
+      candidates.sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name));
+      return candidates.length ? candidates[0].download_url : "";
     });
   }
 
@@ -768,16 +775,18 @@
       });
     }
 
-    // 攤位地圖也是懶載入：第一次展開才去查 GitHub 的 image/archive/map 資料夾
-    if (!itemEl.dataset.mapLoaded) {
-      itemEl.dataset.mapLoaded = "1";
-      const mapImg = itemEl.querySelector(".archive-year-map-image");
-      loadYearMap(year).then((url) => {
-        if (!url || !mapImg) return;
-        mapImg.src = url;
-        mapImg.style.display = "block";
-        refreshPanelHeight(itemEl);
-      });
+    // 海報懶載入：試算表沒給 poster 網址時，第一次展開才去查 GitHub 的 image/archive/poster
+    if (!itemEl.dataset.posterLoaded) {
+      itemEl.dataset.posterLoaded = "1";
+      const posterImg = itemEl.querySelector(".archive-year-poster-img");
+      if (posterImg && !posterImg.getAttribute("src")) {
+        loadYearPoster(year).then((url) => {
+          if (!url) return;
+          posterImg.src = url;
+          posterImg.closest(".archive-year-poster").style.display = "";
+          refreshPanelHeight(itemEl);
+        });
+      }
     }
   }
 
@@ -789,27 +798,13 @@
     if (panel) panel.style.maxHeight = "0px";
   }
 
-  // ===== Hero 影片 / 時間・地點 / Access（跟 ticketvisit.html 同一套排版與 CSS class，
+  // ===== 時間・地點（跟 ticketvisit.html 同一套排版與 CSS class，
   // 但完全不用 id —— ticketvisit.html 用 id="time-list"／id="location"／id="googlemap" 等
   // 固定 id，因為那頁只會有「當屆」一份資料；archive 是每個年份都會重複這個區塊，
   // 若照搬固定 id，同一頁會出現重複 id，document.getElementById 永遠只抓得到第一個年份，
   // 其他年份就會是空的。這裡改成純 class + createElement，靠 DOM 節點本身而不是 id 來定位）=====
-  function buildHeroVideo(heroVideo) {
-    if (!heroVideo) return null;
-    const heroSection = document.createElement("div");
-    heroSection.className = "hero-poster-section";
-    const iframe = document.createElement("iframe");
-    iframe.src = heroVideo;
-    iframe.setAttribute("frameborder", "0");
-    iframe.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
-    iframe.allowFullscreen = true;
-    iframe.loading = "lazy";
-    heroSection.appendChild(iframe);
-    return heroSection;
-  }
-
-  function buildExhibitionDetails(timeListRaw, location, locationLink, googlemap) {
-    if (!timeListRaw && !location && !googlemap) return null;
+  function buildExhibitionDetails(timeListRaw, location, locationLink) {
+    if (!timeListRaw && !location) return null;
     const wrap = document.createElement("div");
     wrap.className = "exhibition-details";
 
@@ -831,7 +826,7 @@
       wrap.appendChild(item);
     }
 
-    if (location || googlemap) {
+    if (location) {
       const item = document.createElement("div");
       item.className = "detail-item";
       const h3 = document.createElement("h3");
@@ -850,17 +845,6 @@
         }
         p.appendChild(a);
         item.appendChild(p);
-      }
-
-      if (googlemap) {
-        const mapContainer = document.createElement("div");
-        mapContainer.className = "map-container";
-        const mapIframe = document.createElement("iframe");
-        mapIframe.src = googlemap;
-        mapIframe.loading = "lazy";
-        mapIframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-        mapContainer.appendChild(mapIframe);
-        item.appendChild(mapContainer);
       }
 
       wrap.appendChild(item);
@@ -934,17 +918,19 @@
     const title = pick(fields["exhibition-title"]) || year;
     const subtitle = pick(fields["exhibition-subtitle"]);
     const desc = pick(fields["exhibition-poem"]);
-    const heroVideo = pick(fields["hero-video"]);
+    const posterUrl = pick(fields["poster"]);
     const timeListRaw = pick(fields["time-list"]);
     const location = pick(fields["location"]);
     const locationLink = pick(fields["location_link"]);
-    const googlemap = pick(fields["googlemap"]);
     const credit = pick(fields["credit"]);
     const dateStart = pick(fields.date_start);
     const dateEnd = pick(fields.date_end);
     // 手風琴標題：年份 + 當屆主題（subtitle 本身不含年份，才需要補上）；
     // 沒有 subtitle 才退回 title（title 通常已經包含年份，不再重複補一次）
-    const headerLabel = subtitle ? year + "　" + subtitle : title || year;
+    // 同一年辦兩次時，年份欄填 2023a、2023b（照片資料夾、海報檔名也用這個），
+    // 標題上只顯示 2023，讓參觀者看到的還是正常年份
+    const displayYear = String(year).replace(/^(\d{4})[a-z]$/i, "$1");
+    const headerLabel = subtitle ? displayYear + "　" + subtitle : title || displayYear;
 
     const itemEl = document.createElement("div");
     itemEl.className = "archive-year-item";
@@ -967,14 +953,8 @@
     const panelInner = document.createElement("div");
     panelInner.className = "archive-year-panel-inner";
 
-    // 排版順序跟 ticketvisit.html 一致：影片 → 主題文字 → 時間/地點 → Access → Programs
-    // → 相簿（archive 專屬，試算表沒有這個區塊）→ 攤商名單
-    const heroVideoEl = buildHeroVideo(heroVideo);
-    if (heroVideoEl) panelInner.appendChild(heroVideoEl);
-
-    // 主題文字（當屆主題／當屆文字）放左邊、時間地點放右邊，桌機併排顯示；
-    // 手機版用 CSS media query 改回上下堆疊（.archive-year-theme-row 加
-    // flex-direction:column），跟其他手機版排版邏輯一致
+    // 主視覺：左邊主題文字，下面接時間／地點（不放地圖）；右邊直式海報（靜態圖）
+    // 手機版由 CSS 改成上下堆疊（海報在上）
     const themeCol = document.createElement("div");
     themeCol.className = "archive-year-theme-col";
 
@@ -992,21 +972,30 @@
       themeCol.appendChild(descEl);
     }
 
-    const detailsEl = buildExhibitionDetails(
-      timeListRaw,
-      location,
-      locationLink,
-      googlemap,
-    );
-    if (detailsEl) detailsEl.classList.add("archive-year-details-col");
-
-    if (themeCol.childNodes.length || detailsEl) {
-      const themeRow = document.createElement("div");
-      themeRow.className = "archive-year-theme-row";
-      if (themeCol.childNodes.length) themeRow.appendChild(themeCol);
-      if (detailsEl) themeRow.appendChild(detailsEl);
-      panelInner.appendChild(themeRow);
+    const detailsEl = buildExhibitionDetails(timeListRaw, location, locationLink);
+    if (detailsEl) {
+      detailsEl.classList.add("archive-year-details");
+      themeCol.appendChild(detailsEl);
     }
+
+    const posterWrap = document.createElement("div");
+    posterWrap.className = "archive-year-poster";
+    const posterImg = document.createElement("img");
+    posterImg.className = "archive-year-poster-img";
+    posterImg.alt = (title || year) + " 主視覺海報 Poster";
+    posterImg.loading = "lazy";
+    if (posterUrl) {
+      posterImg.src = posterUrl;
+    } else {
+      posterWrap.style.display = "none"; // 等 GitHub 資料夾查到再顯示
+    }
+    posterWrap.appendChild(posterImg);
+
+    const themeRow = document.createElement("div");
+    themeRow.className = "archive-year-theme-row";
+    themeRow.appendChild(themeCol);
+    themeRow.appendChild(posterWrap);
+    panelInner.appendChild(themeRow);
 
     // Programs：跟 ticketvisit.html 同一套時間軸 class（timeline-mode-container /
     // timeline-scroll-container / timeline-calendar），內容懶載入時才由
@@ -1055,19 +1044,8 @@
     sliderEl.appendChild(prevBtn);
     sliderEl.appendChild(nextBtn);
 
-    // 攤位地圖：不從試算表讀，直接對應 GitHub repo 的 image/archive/map/{年份}.jpg，
-    // 跟相簿一樣懶載入（第一次展開才去查 GitHub 資料夾），查不到就維持隱藏
-    const mapImg = document.createElement("img");
-    mapImg.className = "archive-year-map-image";
-    mapImg.alt = "攤位地圖 Booth Map";
-    mapImg.style.display = "none";
-
-    // 相簿放左邊、地圖放右邊，桌機併排；手機版用 CSS media query 改回上下堆疊
-    const mediaRow = document.createElement("div");
-    mediaRow.className = "archive-year-media-row";
-    mediaRow.appendChild(sliderEl);
-    mediaRow.appendChild(mapImg);
-    panelInner.appendChild(mediaRow);
+    // 相簿：只放橫式活動照片，全寬（不放攤位地圖）
+    panelInner.appendChild(sliderEl);
 
     if (exhibitors && exhibitors.length) {
       const label = document.createElement("div");
@@ -1111,7 +1089,8 @@
     const sortedYears = Array.from(years).sort((a, b) => {
       const ya = parseInt(a, 10);
       const yb = parseInt(b, 10);
-      if (!isNaN(ya) && !isNaN(yb)) return yb - ya;
+      // 同一年辦兩次（例如 2023a、2023b）：年份一樣時再比後面的字母，新的（b）排前面
+      if (!isNaN(ya) && !isNaN(yb) && ya !== yb) return yb - ya;
       return String(b).localeCompare(String(a));
     });
 

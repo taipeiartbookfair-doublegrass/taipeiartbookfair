@@ -174,7 +174,7 @@
   white-space: normal;
 }
 
-/* 主題文字（左）+ 時間地點（右）：桌機併排，手機版 media query 改回上下堆疊 */
+/* 主視覺：主題文字＋時間地點（左）＋直式海報（右）；手機版 media query 改上下堆疊 */
 .archive-year-theme-row {
   display: flex;
   align-items: flex-start;
@@ -182,43 +182,32 @@
 }
 
 .archive-year-theme-col {
-  flex: 1 1 50%;
+  flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
 }
 
-.archive-year-details-col {
-  flex: 1 1 50%;
-  min-width: 0;
+/* 時間地點接在主題文字下面，用分隔線隔開 */
+.archive-year-details {
+  border-top: 1px solid var(--border-light);
+  padding-top: var(--spacing-md);
 }
 
-/* 相簿（左）+ 攤位地圖（右）：桌機併排，手機版 media query 改回上下堆疊 */
-.archive-year-media-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-md);
+/* 直式海報：固定寬度、靜態圖 */
+.archive-year-poster {
+  flex: 0 0 clamp(220px, 32%, 380px);
 }
 
-.archive-year-media-row > .archive-year-slider,
-.archive-year-media-row > .archive-year-map-image {
-  flex: 1 1 50%;
-  min-width: 0;
-  margin-top: 0;
-}
-
-/* 活動節目 Programs 沿用 ticketvisit.css 的 .timeline-* 時間軸樣式，不用另外寫 CSS */
-
-/* 攤位地圖：純大圖，放在攤商名單上面（跟 ticketvisit 的浮動地圖元件不同，
-   那個是 position:absolute 可拖拉/縮放的懸浮視窗，這裡只要單純的靜態大圖） */
-.archive-year-map-image {
+.archive-year-poster-img {
   width: 100%;
   height: auto;
   display: block;
   border: 2px solid var(--border-light);
-  margin-top: var(--spacing-sm);
 }
+
+/* 活動節目 Programs 沿用 ticketvisit.css 的 .timeline-* 時間軸樣式，不用另外寫 CSS */
 
 /* 攤商名單 */
 .archive-year-exhibitors-label {
@@ -276,14 +265,15 @@
     font-size: var(--font-md);
   }
 
-  /* 手機版維持上下堆疊：主題文字/時間地點、相簿/地圖都改回單欄 */
-  .archive-year-theme-row,
-  .archive-year-media-row {
-    flex-direction: column;
+  /* 手機版上下堆疊：海報在上、文字和時間地點在下 */
+  .archive-year-theme-row {
+    flex-direction: column-reverse;
     gap: var(--spacing-md);
   }
 
-  .archive-year-media-row > .archive-year-map-image {
-    margin-top: var(--spacing-sm);
+  .archive-year-poster {
+    flex-basis: auto;
+    width: min(100%, 360px);
+    align-self: center;
   }
 }
