@@ -130,7 +130,7 @@
 
 .archive-year-slider-img {
   width: 100%;
-  max-height: 480px;
+  max-height: min(85vh, 820px);
   object-fit: cover;
   display: block;
   border: 2px solid var(--border-light);
@@ -197,14 +197,14 @@
 
 /* 直式海報：固定寬度、靜態圖 */
 .archive-year-poster {
-  flex: 0 0 clamp(220px, 32%, 380px);
+  flex: 0 0 clamp(280px, 45%, 560px);
 }
 
 .archive-year-poster-img {
   width: 100%;
   height: auto;
   display: block;
-  border: 2px solid var(--border-light);
+  border: 1px solid var(--border-light);
 }
 
 /* 活動節目 Programs 沿用 ticketvisit.css 的 .timeline-* 時間軸樣式，不用另外寫 CSS */
@@ -224,6 +224,11 @@
    每張卡至少有 180px 可以放品牌名稱，不會被切字 */
 .archive-year-exhibitors-grid.exhibitors-grid-main {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* 不顯示攤商編號後只剩國籍，讓它維持靠右 */
+.archive-year-exhibitors-grid .exhibitor-meta-info {
+  justify-content: flex-end;
 }
 
 /* 品牌名稱允許換行，避免長名稱被 .exhibitor-card-main 的 overflow:hidden 切掉 */
@@ -273,7 +278,7 @@
 
   .archive-year-poster {
     flex-basis: auto;
-    width: min(100%, 360px);
+    width: 100%;
     align-self: center;
   }
 }

@@ -611,7 +611,6 @@
   // ===== 攤商卡片（跟 ticket&visit 的 exhibitor-display.js 同一套結構/樣式）=====
   function createExhibitorCard(row) {
     const brand = row["品牌"] || "";
-    const boothNumber = row["攤商編號"] || "-";
     const region = row["region"] || row["國籍"] || "TW";
     const description = row["品牌簡介"] || "暫無簡介";
 
@@ -628,15 +627,11 @@
     const metaInfo = document.createElement("div");
     metaInfo.className = "exhibitor-meta-info";
 
-    const boothDisplay = document.createElement("span");
-    boothDisplay.className = "exhibitor-booth-display";
-    boothDisplay.textContent = boothNumber;
-
     const nationalityDisplay = document.createElement("span");
     nationalityDisplay.className = "exhibitor-nationality-display";
     nationalityDisplay.textContent = region;
 
-    metaInfo.appendChild(boothDisplay);
+    // archive 沒有攤位地圖，所以不顯示攤商編號，只留國籍
     metaInfo.appendChild(nationalityDisplay);
     basicInfo.appendChild(brandDisplay);
     basicInfo.appendChild(metaInfo);
